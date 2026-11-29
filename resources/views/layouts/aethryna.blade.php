@@ -22,11 +22,15 @@
     <meta name="robots" content="@yield('meta_robots', 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1')">
 
     <!-- Canonical URL -->
-    <link rel="canonical" href="{{ url()->current() }}">
+    {{-- From the configured public address, not the requesting host: a
+         visit via www., http or a staging host must still name the one
+         official URL, or search engines see duplicates. --}}
+    @php($canonicalUrl = config('organisation.url').(request()->path() === '/' ? '' : '/'.request()->path()))
+    <link rel="canonical" href="{{ $canonicalUrl }}">
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
-    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:url" content="{{ $canonicalUrl }}">
     <meta property="og:title" content="@yield('og_title', 'Skills Co-op | Digital Skills for Real Careers')">
     <meta property="og:description" content="@yield('og_description', 'Free AI-era digital skills training in Merseyside and online. Five tracks: project management, product management, data and AI analytics, product design and marketing, software development. Founding cohort January 2027.')">
     <meta property="og:image" content="@yield('og_image', asset('images/og-image.png'))">

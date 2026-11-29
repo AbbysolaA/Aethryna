@@ -122,6 +122,14 @@
                        target="_blank">
                         <i class="fab fa-linkedin"></i> LinkedIn
                     </a>
+                    {{-- Her own site, also rel="me": the same person, and the
+                         authority on her biography. --}}
+                    <a href="https://abisolaareola.com/about"
+                       class="ab-member-link"
+                       rel="me noopener"
+                       target="_blank">
+                        Official biography
+                    </a>
                 </div>
             </article>
             <article class="ab-member">

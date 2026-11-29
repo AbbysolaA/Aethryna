@@ -621,6 +621,63 @@ Route::get('/llms.txt', function () {
     foreach (config('agents.facts', []) as $fact) {
         $body .= "- {$fact}\n";
     }
+    // Who is behind it, checkable: the register entry, the founder's own
+    // site and the independent recognition, each with its source.
+    $body .= "\n## Organisation\n\n";
+    $body .= "- Legal name: {$org['legal_name']}";
+    if (! empty($org['company_number'])) {
+        $body .= ", Company No. {$org['company_number']}";
+    }
+    $body .= "\n";
+    if (! empty($org['register_url'])) {
+        $body .= "- Companies House record: {$org['register_url']}\n";
+    }
+    if ($founder = collect($org['people'] ?? [])->firstWhere('founder', true)) {
+        $body .= "- Founder: {$founder['name']}, {$founder['job_title']}".(! empty($founder['url']) ? " ({$founder['url']})" : '')."\n";
+    }
+    foreach ($org['recognition'] ?? [] as $recognition) {
+        $body .= "- {$recognition['label']}, {$recognition['event']}".(! empty($recognition['url']) ? " ({$recognition['url']})" : '')."\n";
+    }
+
+    // Read from the same records the pages use, so this cannot go stale.
+    // Wrapped: llms.txt must still answer if the database is briefly away.
+    try {
+        $pathways = \App\Models\Pathway::active()->orderByDesc('is_pilot')->orderBy('name')->get();
+        $panels   = \App\Models\PanelSession::whereNull('landing_path')->orderByDesc('event_date')->get();
+    } catch (\Throwable) {
+        $pathways = collect();
+        $panels   = collect();
+    }
+
+    // Only the founding-cohort tracks take learners. The others have pages
+    // but no cohort, and an assistant must not tell someone they can enrol.
+    [$open, $notRunning] = $pathways->partition(fn ($p) => $p->is_pilot);
+
+    if ($open->isNotEmpty()) {
+        $body .= "\n## Programmes open to the founding cohort\n\nFree to eligible learners.\n\n";
+        foreach ($open as $pathway) {
+            $body .= "- [{$pathway->name}]({$base}/programs/{$pathway->slug}): ".$pathway->metaDescription()."\n";
+        }
+    }
+
+    if ($notRunning->isNotEmpty()) {
+        $body .= "\n## Further programme areas\n\nDescribed on the site but not currently taking learners.\n\n";
+        foreach ($notRunning as $pathway) {
+            $body .= "- [{$pathway->name}]({$base}/programs/{$pathway->slug})\n";
+        }
+    }
+
+    if ($panels->isNotEmpty()) {
+        $body .= "\n## The Skills Co-op Sessions\n\nFree online panels on AI, work and inclusion. Past sessions keep their recording on the page.\n\n";
+        foreach ($panels as $panel) {
+            $when = $panel->event_date ? $panel->event_date->format('j F Y') : 'date to be announced';
+            $status = $panel->hasHappened()
+                ? ($panel->recording_url ? 'recording available' : 'took place')
+                : 'upcoming';
+            $body .= "- [{$panel->tagline}]({$base}/sessions/{$panel->slug}): {$when}, {$status}\n";
+        }
+    }
+
     $body .= "\n## Pages\n\n";
 
     foreach (config('services.indexnow.urls', []) as $path) {

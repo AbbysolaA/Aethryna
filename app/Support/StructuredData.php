@@ -47,9 +47,10 @@ class StructuredData
             return null;
         }
 
-        return isset($founder['url'])
-            ? rtrim($founder['url'], '/').'/#person'
-            : config('organisation.url').'/about#'.Str::slug($founder['name']);
+        return $founder['canonical_id']
+            ?? (isset($founder['url'])
+                ? rtrim($founder['url'], '/').'/#person'
+                : config('organisation.url').'/about#'.Str::slug($founder['name']));
     }
 
     /** A person's ID: the founder's shared one, otherwise an about-page anchor. */
@@ -125,7 +126,18 @@ class StructuredData
                     'name'  => $r['event'].': '.$r['label'],
                     'url'   => $r['url'],
                 ])->values()->all(),
-            'sameAs'  => $org['same_as'] ?? [],
+            // The Companies House number, and the official register entry
+            // that confirms it, so the legal entity is checkable.
+            'identifier' => ! empty($org['company_number']) ? [
+                '@type'      => 'PropertyValue',
+                'propertyID' => 'Companies House number',
+                'value'      => $org['company_number'],
+                'url'        => $org['register_url'] ?? null,
+            ] : null,
+            'sameAs'  => array_values(array_unique(array_filter([
+                ...($org['same_as'] ?? []),
+                $org['register_url'] ?? null,
+            ]))),
             'founder' => self::founder() ? self::person(self::founder()) : null,
             // The programmes, so the organisation and its courses are one
             // connected record rather than separate pages that happen to
@@ -166,7 +178,8 @@ class StructuredData
         return self::clean([
             '@type'       => 'Person',
             '@id'         => self::personId($person),
-            'name'        => $person['name'],
+            'name'          => $person['name'],
+            'alternateName' => $person['alternate_name'] ?? null,
             'jobTitle'    => $person['job_title'] ?? null,
             'description' => $person['description'] ?? null,
             'image'       => $person['image'] ?? null,

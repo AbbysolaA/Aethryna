@@ -98,8 +98,8 @@ class StructuredDataTest extends TestCase
         // The founder, by the ID both of her websites use.
         $this->assertSame(self::FOUNDER_ID, $org['founder']['@id']);
         $this->assertSame('Abisola Areola', $org['founder']['name']);
-        $this->assertSame('Founder and Executive Director', $org['founder']['jobTitle']);
-        $this->assertArrayNotHasKey('alternateName', $org['founder']);
+        $this->assertSame('Founder & Executive Director', $org['founder']['jobTitle']);
+        $this->assertSame(['Abisola Abby Areola', 'Abby Areola'], $org['founder']['alternateName']);
         $this->assertContains('https://www.linkedin.com/in/abisolaareola', $org['founder']['sameAs']);
 
         // Independent recognition, with the page that corroborates it.

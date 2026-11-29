@@ -21,7 +21,7 @@
 {!! \App\Support\StructuredData::script(\App\Support\StructuredData::webPage(
     trim($__env->yieldContent('title', config('organisation.name'))) ?: config('organisation.name'),
     trim($__env->yieldContent('meta_description', config('organisation.description'))) ?: config('organisation.description'),
-    url()->current(),
+    config('organisation.url').(request()->path() === '/' ? '' : '/'.request()->path()),
 )) !!}
 
 @stack('structured-data')
