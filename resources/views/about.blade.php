@@ -270,33 +270,8 @@
     worksFor points at the same @id the layout declares for the organisation,
     so the two are one entity rather than two that happen to share a name.
 --}}
-@php
-    $org = config('organisation');
-@endphp
-@foreach ($org['people'] ?? [] as $person)
-    <script type="application/ld+json">
-    {!! json_encode(array_filter([
-        '@context'      => 'https://schema.org',
-        '@type'         => 'Person',
-        '@id'           => $org['url'] . '/about#' . \Illuminate\Support\Str::slug($person['name']),
-        'name'          => $person['name'],
-        'alternateName' => $person['alternate_name'] ?? null,
-        'jobTitle'      => $person['job_title'] ?? null,
-        'description'   => $person['description'] ?? null,
-        'image'         => $person['image'] ?? null,
-        // Their own site where they have one, so the canonical URL for the
-        // person is not a section of somebody else's about page.
-        'url'           => $person['url'] ?? $org['url'] . '/about#' . \Illuminate\Support\Str::slug($person['name']),
-        'knowsAbout'    => $person['knows_about'] ?? [],
-        'sameAs'        => $person['same_as'] ?? [],
-        'worksFor'      => [
-            '@id'  => $org['url'] . '/#organisation',
-            '@type' => 'Organization',
-            'name' => $org['name'],
-            'legalName' => $org['legal_name'],
-        ],
-    ]), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
-    </script>
+@foreach (config('organisation.people', []) as $person)
+    {!! \App\Support\StructuredData::script(\App\Support\StructuredData::person($person)) !!}
 @endforeach
 
 @push('styles')

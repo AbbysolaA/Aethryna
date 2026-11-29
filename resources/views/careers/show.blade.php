@@ -28,8 +28,8 @@
     $remote = str_contains(strtolower((string) $role->location), 'remote');
 
     $jobSchema = array_filter([
-        '@context'    => 'https://schema.org',
         '@type'       => 'JobPosting',
+        '@id'         => \App\Support\StructuredData::id('careers/'.$role->slug, 'job'),
         'title'       => $role->title,
         // Google wants the full description here, not the one-line summary.
         'description' => $role->description,
@@ -41,13 +41,7 @@
             'contract', 'contractor' => 'CONTRACTOR',
             default     => null,
         },
-        'hiringOrganization' => array_filter([
-            '@type'  => 'Organization',
-            'name'   => config('organisation.name'),
-            'legalName' => config('organisation.legal_name'),
-            'sameAs' => config('organisation.url'),
-            'logo'   => config('organisation.logo'),
-        ]),
+        'hiringOrganization' => \App\Support\StructuredData::organisationRef() + ['legalName' => config('organisation.legal_name')],
         // Remote posts declare it properly rather than inventing an office
         // address nobody works at.
         'jobLocationType' => $remote ? 'TELECOMMUTE' : null,
@@ -68,7 +62,7 @@
         'directApply' => true,
     ], fn ($v) => ! is_null($v) && $v !== [] && $v !== '');
 @endphp
-<script type="application/ld+json">{!! json_encode($jobSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+{!! \App\Support\StructuredData::script($jobSchema) !!}
 @endpush
 
 @push('styles')

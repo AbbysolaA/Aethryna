@@ -88,8 +88,9 @@ return [
     'people' => [
         [
             'name'           => 'Abisola Areola',
-            'alternate_name' => 'Abby Areola',
-            'job_title'      => 'Founder & Executive Director',
+            // One spelling of the name and title everywhere: here, the email
+            // signatures and abisolaareola.com. "Abby" is not used publicly.
+            'job_title'      => 'Founder and Executive Director',
             'founder'        => true,
             // Personal site. Declared as the canonical URL for the person, so
             // the two domains describe one entity rather than two.

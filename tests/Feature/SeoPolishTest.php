@@ -38,8 +38,25 @@ class SeoPolishTest extends TestCase
 
         $this->get('/blog/tech-without-a-degree')
             ->assertOk()
-            ->assertSee('property="og:image" content="'.$post->coverImageUrl().'"', false)
-            ->assertSee('"image": "'.$post->coverImageUrl().'"', false);
+            ->assertSee('property="og:image" content="'.$post->coverImageUrl().'"', false);
+
+        $this->assertSame($post->coverImageUrl(), $this->blogPosting()['image']);
+    }
+
+    /** The BlogPosting node on the test post's page. */
+    private function blogPosting(): array
+    {
+        $html = $this->get('/blog/tech-without-a-degree')->getContent();
+        preg_match_all('#<script type="application/ld\+json">(.*?)</script>#s', $html, $m);
+
+        foreach ($m[1] as $block) {
+            $node = json_decode($block, true);
+            if (($node['@type'] ?? null) === 'BlogPosting') {
+                return $node;
+            }
+        }
+
+        $this->fail('No BlogPosting on the page.');
     }
 
     public function test_a_post_without_a_picture_keeps_the_site_image(): void
@@ -48,8 +65,9 @@ class SeoPolishTest extends TestCase
 
         $this->get('/blog/tech-without-a-degree')
             ->assertOk()
-            ->assertSee('images/og-image.png', false)
-            ->assertDontSee('"image"', false);
+            ->assertSee('images/og-image.png', false);
+
+        $this->assertArrayNotHasKey('image', $this->blogPosting());
     }
 
     public function test_speaker_photos_are_real_images_with_alt_text(): void

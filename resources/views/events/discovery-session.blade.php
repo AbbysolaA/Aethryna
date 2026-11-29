@@ -506,9 +506,8 @@
 {{-- An in-person, free event on a specific date is exactly what Event markup
      is for, and it is what puts the date and place into a search result rather
      than just a page title. --}}
-<script type="application/ld+json">
-{!! json_encode([
-    '@context' => 'https://schema.org',
+@php
+    $discoverySchema = [
     '@type'    => 'Event',
     'name'     => $session->title,
     'description' => $session->description,
@@ -530,11 +529,7 @@
             'addressCountry'  => 'GB',
         ],
     ],
-    'organizer' => [
-        '@type' => 'Organization',
-        'name'  => config('organisation.name'),
-        'url'   => config('organisation.url'),
-    ],
+    'organizer' => \App\Support\StructuredData::organisationRef(),
     'isAccessibleForFree' => true,
     'offers' => [
         '@type'         => 'Offer',
@@ -546,6 +541,7 @@
         'url'           => url()->current(),
         'validFrom'     => now()->toIso8601String(),
     ],
-], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
-</script>
+];
+@endphp
+{!! \App\Support\StructuredData::script($discoverySchema) !!}
 @endpush

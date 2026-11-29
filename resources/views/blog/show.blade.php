@@ -106,34 +106,31 @@
 </div>
 
 @if ($post->isPublished() && $post->videoSchemas())
-<script type="application/ld+json">
-{!! json_encode($post->videoSchemas(), JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) !!}
-</script>
+{!! \App\Support\StructuredData::script($post->videoSchemas()) !!}
 @endif
 
 @if ($post->isPublished())
-<script type="application/ld+json">
-{!! json_encode(array_filter([
-    '@context'      => 'https://schema.org',
-    '@type'         => 'BlogPosting',
-    'headline'      => $post->title,
-    'description'   => $post->standfirst,
-    'image'         => $post->coverImageUrl(),
-    'datePublished' => $post->published_at->toIso8601String(),
-    'dateModified'  => $post->updated_at->toIso8601String(),
-    'url'           => $post->url(),
-    'author'        => [
-        '@type' => $post->author_name ? 'Person' : 'Organization',
-        'name'  => $post->authorName(),
-    ],
-    'publisher'     => [
-        '@type' => 'Organization',
-        'name'  => 'Skills Co-op',
-        'url'   => url('/'),
-    ],
-    'mainEntityOfPage' => $post->url(),
-], fn ($v) => $v !== null), JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) !!}
-</script>
+@php
+    $postSchema = \App\Support\StructuredData::clean([
+        '@type'         => 'BlogPosting',
+        '@id'           => \App\Support\StructuredData::id('blog/'.$post->slug, 'article'),
+        'headline'      => $post->title,
+        'description'   => $post->standfirst,
+        'image'         => $post->coverImageUrl(),
+        'datePublished' => $post->published_at->toIso8601String(),
+        'dateModified'  => $post->updated_at->toIso8601String(),
+        'url'           => $post->url(),
+        // The founder's own node when she wrote it, so her posts join up
+        // with her profile; otherwise the organisation.
+        'author'        => $post->author_name
+            ? \App\Support\StructuredData::personRef($post->authorName())
+            : ['@id' => \App\Support\StructuredData::organisationId()],
+        'publisher'     => \App\Support\StructuredData::organisationRef(),
+        'isPartOf'      => ['@id' => \App\Support\StructuredData::websiteId()],
+        'mainEntityOfPage' => $post->url(),
+    ]);
+@endphp
+{!! \App\Support\StructuredData::script($postSchema) !!}
 @endif
 
 @endsection

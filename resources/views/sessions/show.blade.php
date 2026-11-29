@@ -29,8 +29,8 @@
     $startsAt = $session->event_date?->copy()->shiftTimezone('Europe/London');
 
     $eventSchema = array_filter([
-        '@context'             => 'https://schema.org',
         '@type'                => 'Event',
+        '@id'                  => \App\Support\StructuredData::id('sessions/'.$session->slug, 'event'),
         'name'                 => $session->tagline,
         'description'          => Str::limit(strip_tags($session->description), 500),
         'image'                => $session->bannerUrl(),
@@ -41,7 +41,7 @@
         // From the panel's stated duration: Google wants an end time and will
         // otherwise guess, usually badly, and not every panel runs an hour.
         'endDate'              => $startsAt?->copy()->addMinutes($session->durationMinutes())->toIso8601String(),
-        'organizer'            => ['@id' => rtrim(url('/'), '/') . '/#organisation'],
+        'organizer'            => \App\Support\StructuredData::organisationRef(),
         'inLanguage'           => 'en-GB',
         'isAccessibleForFree'  => true,
         'location'             => [
@@ -57,26 +57,18 @@
             'availability' => 'https://schema.org/InStock',
             'url'          => $session->eventbrite_url ?: route('sessions.show', $session),
         ],
-        'performer' => $session->speakers->map(fn ($s) => array_filter([
-            '@type'    => 'Person',
-            'name'     => $s->name,
-            'jobTitle' => $s->title,
-        ]))->all() ?: null,
+        'performer' => $session->speakers->map(fn ($s) => \App\Support\StructuredData::personRef($s->name, $s->title))->all() ?: null,
         // Full VideoObject fields: Search Console flags name-and-url-only
         // video markup as missing uploadDate, thumbnailUrl and description.
         'recordedIn' => $session->recording_url
             ? collect((new \App\Models\PanelMedia(['type' => 'video', 'url' => $session->recording_url]))
-                ->toVideoSchema($session))->except('@context')->all()
+                ->toVideoSchema($session))->except(['@'.'context'])->all()
             : null,
     ], fn ($v) => $v !== null && $v !== []);
 @endphp
-<script type="application/ld+json">
-{!! json_encode($eventSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
-</script>
+{!! \App\Support\StructuredData::script($eventSchema) !!}
 @if ($session->videos->isNotEmpty())
-<script type="application/ld+json">
-{!! json_encode($session->videos->map(fn ($v) => $v->toVideoSchema($session))->values()->all(), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
-</script>
+{!! \App\Support\StructuredData::script($session->videos->map(fn ($v) => $v->toVideoSchema($session))->values()->all()) !!}
 @endif
 @endpush
 
