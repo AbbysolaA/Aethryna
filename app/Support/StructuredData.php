@@ -205,10 +205,20 @@ class StructuredData
         return self::id('programs/'.$slug, 'course');
     }
 
+    /**
+     * The tracks open to the founding cohort, and only those: the others
+     * have pages but take no learners, and listing them as free offers
+     * would tell search engines and assistants something untrue.
+     *
+     * Each course is complete enough to stand on its own (name, description,
+     * provider, url). Google reads every Course node it finds as a course
+     * and rejects one with a name and link alone: the first version of
+     * this list failed the Rich Results Test 17 times over for that reason.
+     */
     private static function programmeCatalogue(): ?array
     {
         try {
-            $pathways = Pathway::active()->orderByDesc('is_pilot')->orderBy('name')->get(['name', 'slug']);
+            $pathways = Pathway::active()->where('is_pilot', true)->orderBy('name')->get();
         } catch (\Throwable) {
             // No database (a page rendered mid-deploy): the organisation still
             // describes itself, just without its catalogue.
@@ -221,16 +231,18 @@ class StructuredData
 
         return [
             '@type' => 'OfferCatalog',
-            'name'  => 'Free digital skills programmes',
+            'name'  => 'Programmes open to the founding cohort',
             'itemListElement' => $pathways->map(fn ($p) => [
-                '@type'        => 'Offer',
-                'price'        => '0',
+                '@type'         => 'Offer',
+                'price'         => '0',
                 'priceCurrency' => 'GBP',
-                'itemOffered'  => [
-                    '@type' => 'Course',
-                    '@id'   => self::courseId($p->slug),
-                    'name'  => $p->name,
-                    'url'   => config('organisation.url').'/programs/'.$p->slug,
+                'itemOffered'   => [
+                    '@type'       => 'Course',
+                    '@id'         => self::courseId($p->slug),
+                    'name'        => $p->name,
+                    'description' => $p->metaDescription(),
+                    'url'         => config('organisation.url').'/programs/'.$p->slug,
+                    'provider'    => self::organisationRef(),
                 ],
             ])->all(),
         ];
