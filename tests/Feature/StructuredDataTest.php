@@ -109,12 +109,20 @@ class StructuredDataTest extends TestCase
             $org['subjectOf'][0]['url']
         );
 
-        // Its programmes, by the same IDs the programme pages publish.
-        $first = Pathway::active()->orderByDesc('is_pilot')->orderBy('name')->first();
+        // Its programmes, by the same IDs the programme pages publish: only
+        // the tracks taking learners, each a complete course in itself.
+        $open = Pathway::active()->where('is_pilot', true)->orderBy('name')->get();
+        $items = collect($org['hasOfferCatalog']['itemListElement'])->pluck('itemOffered');
+
         $this->assertSame(
-            'https://skillscoop.org/programs/'.$first->slug.'#course',
-            $org['hasOfferCatalog']['itemListElement'][0]['itemOffered']['@id']
+            $open->map(fn ($p) => 'https://skillscoop.org/programs/'.$p->slug.'#course')->all(),
+            $items->pluck('@id')->all()
         );
+        foreach ($items as $course) {
+            $this->assertNotEmpty($course['description'], $course['name'].' has no description');
+            $this->assertSame(self::ORG_ID, $course['provider']['@id']);
+            $this->assertSame('Skills Co-op', $course['provider']['name']);
+        }
 
         $this->assertSame(self::ORG_ID, $this->ofType($nodes, 'WebSite')['publisher']['@id']);
         $this->assertSame(self::ORG_ID, $this->ofType($nodes, 'WebPage')['about']['@id']);
