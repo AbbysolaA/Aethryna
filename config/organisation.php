@@ -29,6 +29,11 @@ return [
     'logo'       => 'https://skillscoop.org/email/skills-coop-mark.png',
     'email'      => 'hello@skillscoop.org',
 
+    // Companies House registration: the independent, official record that
+    // the legal entity exists. Matches the footer and the privacy policy.
+    'company_number' => '17007317',
+    'register_url'   => 'https://find-and-update.company-information.service.gov.uk/company/17007317',
+
     // There are unrelated organisations trading on variations of this name.
     // The legal name is unique where the trading name is not, so it carries
     // the disambiguation and is declared everywhere the brand name appears.
@@ -88,7 +93,13 @@ return [
     'people' => [
         [
             'name'           => 'Abisola Areola',
-            'alternate_name' => 'Abby Areola',
+            // Names she is also searched under, so they resolve to this person.
+            // Structured data only; visible copy uses "Abisola Areola".
+            'alternate_name' => ['Abisola Abby Areola', 'Abby Areola'],
+            // The ID abisolaareola.com publishes for her: one person across
+            // both sites, with her own site as the authority on her.
+            'canonical_id'   => 'https://abisolaareola.com/#person',
+            // As the about page card reads it.
             'job_title'      => 'Founder & Executive Director',
             'founder'        => true,
             // Personal site. Declared as the canonical URL for the person, so

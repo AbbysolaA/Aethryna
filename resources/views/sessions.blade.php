@@ -15,9 +15,7 @@
 @endphp
 @if ($videoSchemas->isNotEmpty())
     @push('scripts')
-        <script type="application/ld+json">
-{!! json_encode($videoSchemas->all(), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
-        </script>
+        {!! \App\Support\StructuredData::script($videoSchemas->all()) !!}
     @endpush
 @endif
 

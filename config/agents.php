@@ -35,7 +35,7 @@ return [
         'Five pathways: Project Management and Delivery, Product Management, Data and AI Analytics, Product Design and Marketing and Software Development.',
         'AI tooling is taught inside every pathway rather than as a separate module, using a verification-first method.',
         'Delivery is online and UK-wide, with the organisation based in Liverpool.',
-        'Skills Co-op is the trading name; Aethryna Digital Skills Co-op CIC is the registered legal entity.',
+        'Skills Co-op is the trading name; Aethryna Digital Skills Co-op CIC is the registered legal entity, a Community Interest Company registered in England and Wales, Company No. 17007317.',
     ],
 
     /**
@@ -54,7 +54,7 @@ return [
     'pages' => [
         '/'                => ['title' => 'Home',                'description' => 'What Skills Co-op is, who it is for, and how to apply.'],
         '/about'           => ['title' => 'About',               'description' => 'The organisation, the CIC behind it, and the people running it.'],
-        '/pathway'         => ['title' => 'Pathways',            'description' => 'The four free, AI-integrated learning pathways and what each covers.'],
+        '/pathway'         => ['title' => 'Pathways',            'description' => 'The five free, AI-integrated learning pathways and what each covers.'],
         '/programs'        => ['title' => 'Programmes',          'description' => 'How training is structured: mentorship, real project work, and routes into freelance and employed work.'],
         '/ai-labs'         => ['title' => 'AI Labs',             'description' => 'How AI is taught — a verification-first method, a community practice space, and the AI Labs Fellowship.'],
         '/impact'          => ['title' => 'Impact',              'description' => 'What we measure and why: completion, confidence, and real routes into work.'],

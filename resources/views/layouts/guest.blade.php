@@ -15,7 +15,8 @@
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
 
     <!-- Canonical URL -->
-    <link rel="canonical" href="{{ url()->current() }}">
+    {{-- The official address, not the requesting host: see layouts.aethryna. --}}
+    <link rel="canonical" href="{{ config('organisation.url').(request()->path() === '/' ? '' : '/'.request()->path()) }}">
 
     <!-- CSRF Token -->
     <meta name="csrf-token" content="{{ csrf_token() }}">
@@ -56,6 +57,9 @@
 
     @stack('styles')
 
+    {{-- The organisation, website and page, as on every public page: the
+         application page is where "how do I apply" searches should land. --}}
+    @include('partials.structured-data')
 </head>
 <body class="font-sans antialiased bg-dark-gray text-light">
     @include('partials.gtm-body')

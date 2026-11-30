@@ -21,12 +21,12 @@
      * would be a lie told to a search engine, which is still a lie.
      */
     $courseSchema = array_filter([
-        '@context'    => 'https://schema.org',
         '@type'       => 'Course',
+        '@id'         => \App\Support\StructuredData::courseId($pathway->slug),
         'name'        => $pathway->name,
         'description' => $pathway->metaDescription(),
         'url'         => route('programs.show', $pathway),
-        'provider'    => ['@id' => rtrim(url('/'), '/') . '/#organisation'],
+        'provider'    => \App\Support\StructuredData::organisationRef(),
         'inLanguage'  => 'en-GB',
         'isAccessibleForFree' => true,
         'educationalLevel'    => $pathway->difficulty_level,
@@ -46,9 +46,7 @@
         ] : null,
     ], fn ($v) => $v !== null && $v !== []);
 @endphp
-<script type="application/ld+json">
-{!! json_encode($courseSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
-</script>
+{!! \App\Support\StructuredData::script($courseSchema) !!}
 @endpush
 
 @section('content')

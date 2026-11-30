@@ -11,6 +11,10 @@ name: Deploy to production
 #   DEPLOY_PATH  - absolute path of the Laravel app on the server
 # Optional:
 #   DEPLOY_PORT  - SSH port (defaults to 22)
+#
+# Until those secrets exist the deploy step is skipped with a warning naming
+# what is missing, rather than failing every run with "missing server host".
+# Deploys then stay manual: git pull and the artisan commands on the server.
 
 on:
   push:
@@ -21,7 +25,27 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
+      - name: Check deploy settings
+        id: settings
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+        run: |
+          missing=""
+          for name in DEPLOY_HOST DEPLOY_USER DEPLOY_KEY DEPLOY_PATH; do
+            if [ -z "${!name}" ]; then missing="$missing $name"; fi
+          done
+          if [ -n "$missing" ]; then
+            echo "::warning title=Automatic deploy skipped::Repository secrets not set:$missing. Add them under Settings > Secrets and variables > Actions, or deploy manually on the server."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Deploy over SSH
+        if: steps.settings.outputs.ready == 'true'
         uses: appleboy/ssh-action@v1.2.0
         with:
           host: ${{ secrets.DEPLOY_HOST }}
