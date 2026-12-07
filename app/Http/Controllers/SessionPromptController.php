@@ -37,7 +37,10 @@ class SessionPromptController extends Controller
 
     public function unlock(Request $request, PanelSession $panelSession): RedirectResponse
     {
-        $back = route('sessions.show', $panelSession).'#prompts';
+        // Unlocked from the library: back to the library, at that session.
+        $back = $request->input('return') === 'library'
+            ? route('prompts.library').'#'.$panelSession->slug
+            : route('sessions.show', $panelSession).'#prompts';
 
         // Same honeypot convention as the other public forms.
         if ($request->filled('pr_reference')) {
@@ -85,7 +88,7 @@ class SessionPromptController extends Controller
         $ids = array_values(array_unique([...self::unlockedIds($request), $panelSession->id]));
         Cookie::queue(self::COOKIE, json_encode($ids), 60 * 24 * 365);
 
-        return redirect()->to($back)->with('prompts_unlocked', true);
+        return redirect()->to($back)->with(['prompts_unlocked' => true, 'prompts_unlocked_id' => $panelSession->id]);
     }
 
     /** Into the contacts bank, so future recaps and sessions reach them. */

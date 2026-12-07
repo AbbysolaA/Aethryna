@@ -44,11 +44,20 @@ class PromptsAvailable extends Mailable
             ->text('emails.prompts-available-text', $data);
     }
 
+    /** The utm_campaign its links carry, and the Campaigns page reads. */
+    public static function trackingCode(Collection $sessions): string
+    {
+        return 'prompts-'.$sessions->pluck('slug')->implode('-');
+    }
+
     protected function messagePayload(): array
     {
         // Pinned to the public domain: this goes out from the command line,
         // where APP_URL is whatever the server thinks it is.
-        $pageUrl = fn (PanelSession $p) => 'https://skillscoop.org/sessions/'.$p->slug;
+        // Tagged, so a visit from the email counts as Email in the funnels.
+        $code = self::trackingCode($this->sessions);
+        $pageUrl = fn (PanelSession $p) => 'https://skillscoop.org/sessions/'.$p->slug
+            .'?utm_source=email&utm_medium=email&utm_campaign='.$code;
 
         $sessions = $this->sessions->map(function (PanelSession $p) use ($pageUrl) {
             $prompts = $p->prompts()->with('speaker')->get();

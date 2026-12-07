@@ -1,0 +1,108 @@
+<?php
+
+namespace App\Support\Insights;
+
+use App\Models\JobApplication;
+use App\Models\PanelSession;
+use App\Models\Risk;
+use App\Models\SafeguardingConcern;
+use App\Models\SessionRegistration;
+use App\Models\SpeakerApplication;
+use App\Models\VolunteerEngagement;
+use App\Support\Campaigns\Campaign;
+use App\Support\Campaigns\Campaigns;
+
+/**
+ * "Needs attention": the things that go wrong quietly if nobody looks,
+ * gathered from across the admin into one list, most urgent first.
+ *
+ * Each item is a sentence that says what is wrong and a link to where it
+ * is fixed. Nothing here is new information; it is all on some other
+ * screen already. The point is not having to open eight screens to find it.
+ */
+class Attention
+{
+    /** @return array<int, array{level:string,text:string,url:string,action:string}> */
+    public static function items(): array
+    {
+        $items = [];
+
+        $concerns = SafeguardingConcern::whereIn('status', ['new', 'acknowledged'])->count();
+        if ($concerns) {
+            $items[] = self::item('bad', $concerns.' open safeguarding '.($concerns === 1 ? 'concern' : 'concerns').'.', route('admin.safeguarding.index'), 'Review');
+        }
+
+        foreach (PanelSession::missingJoinLinkSoon() as $panel) {
+            $items[] = self::item('bad', $panel->tagline.' starts '.$panel->event_date->format('D j M, g.ia').' with no joining link.', route('admin.panels.edit', $panel), 'Add link');
+        }
+
+        $unconfirmed = SessionRegistration::whereNotNull('panel_session_id')
+            ->whereNull('confirmation_sent_at')
+            ->where('waitlisted', false)
+            ->where('created_at', '<', now()->subMinutes(30))
+            ->where('created_at', '>', now()->subDays(14))
+            ->count();
+        if ($unconfirmed) {
+            $items[] = self::item('warn', $unconfirmed.' recent '.($unconfirmed === 1 ? 'registration has' : 'registrations have').' no confirmation email recorded.', route('admin.registrations.index'), 'Check');
+        }
+
+        $noRecording = PanelSession::where('event_date', '<', now()->subHours(3))
+            ->where('event_date', '>', now()->subDays(60))
+            ->where(fn ($q) => $q->whereNull('recording_url')->orWhere('recording_url', ''))
+            ->orderByDesc('event_date')->get();
+        foreach ($noRecording as $panel) {
+            $items[] = self::item('warn', $panel->tagline.' has happened but has no recording link yet.', route('admin.panels.edit', $panel), 'Add recording');
+        }
+
+        foreach (SpeakerTracker::gaps() as $gap) {
+            $items[] = $gap;
+        }
+
+        $overdue = Risk::where('status', '!=', 'closed')->whereNotNull('review_due')->whereDate('review_due', '<', now())->count();
+        if ($overdue) {
+            $items[] = self::item('warn', $overdue.' '.($overdue === 1 ? 'risk is' : 'risks are').' overdue for review.', route('admin.risks.index'), 'Review');
+        }
+
+        // Only sessions from the last six weeks: an unsent recap for a panel
+        // from the summer is history, not a to-do. Older ones stay on the
+        // Campaigns board.
+        Campaigns::all()
+            ->filter(fn (Campaign $c) => $c->kind() !== 'Speaker invite'
+                && $c->panel->event_date?->gt(now()->subWeeks(6))
+                && $c->stage() === 'ready')
+            ->each(function (Campaign $c) use (&$items) {
+                $n = $c->pendingCount();
+                $items[] = self::item('info', $n.' '.($n === 1 ? 'person has' : 'people have').' not had "'.$c->title().'".', route('admin.campaigns.show', $c->key()), 'Send');
+            });
+
+        $offers = (new \App\Support\Campaigns\SpeakerInviteCampaign())->pendingCount();
+        if ($offers) {
+            $items[] = self::item('info', $offers.' '.($offers === 1 ? 'person' : 'people').' offered to speak and have not had the pitch link.', route('admin.campaigns.show', 'speaker-invite'), 'Send');
+        }
+
+        $pitches = SpeakerApplication::where('status', 'new')->count();
+        if ($pitches) {
+            $items[] = self::item('info', $pitches.' speaker '.($pitches === 1 ? 'pitch' : 'pitches').' waiting for a reply.', route('admin.speaker-applications.index'), 'Read');
+        }
+
+        $jobs = JobApplication::where('status', 'new')->count();
+        if ($jobs) {
+            $items[] = self::item('info', $jobs.' new job '.($jobs === 1 ? 'application' : 'applications').'.', route('admin.job-applications.index'), 'Read');
+        }
+
+        $volunteers = VolunteerEngagement::where('status', 'applied')->count();
+        if ($volunteers) {
+            $items[] = self::item('info', $volunteers.' volunteer '.($volunteers === 1 ? 'application' : 'applications').' waiting on a decision.', route('admin.volunteers.index'), 'Decide');
+        }
+
+        $order = ['bad' => 0, 'warn' => 1, 'info' => 2];
+        usort($items, fn ($a, $b) => $order[$a['level']] <=> $order[$b['level']]);
+
+        return $items;
+    }
+
+    public static function item(string $level, string $text, string $url, string $action): array
+    {
+        return compact('level', 'text', 'url', 'action');
+    }
+}

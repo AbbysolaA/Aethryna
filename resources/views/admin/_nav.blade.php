@@ -19,6 +19,7 @@
     Sections are listed once here, so a new one appears everywhere by adding a
     row rather than by remembering to link it from each page.
 --}}
+@include('admin._glass')
 @php
     // No "Overview / Dashboard" entry: the back link at the left of the bar is
     // already the way to the dashboard, and listing it again made a one-item
@@ -31,9 +32,15 @@
         ],
         'Sessions' => [
             ['route' => 'admin.panels.index',        'label' => 'Panels', 'match' => 'admin.panels.*'],
+            ['route' => 'admin.campaigns.index',     'label' => 'Campaigns', 'match' => 'admin.campaigns.*'],
+            ['route' => 'admin.speakers.tracker',    'label' => 'Speaker tracker', 'match' => 'admin.speakers.tracker'],
             ['route' => 'admin.speakers.index',      'label' => 'Speakers', 'match' => 'admin.speakers.*'],
             ['route' => 'admin.speaker-applications.index', 'label' => 'Speaker pitches', 'match' => 'admin.speaker-applications.*'],
             ['route' => 'admin.registrations.index', 'label' => 'Registrations', 'match' => 'admin.registrations.*'],
+        ],
+        'Insights' => [
+            ['route' => 'admin.insights.audience', 'label' => 'Audience retention', 'match' => 'admin.insights.audience'],
+            ['route' => 'admin.insights.funnels',  'label' => 'Funnels', 'match' => 'admin.insights.funnels'],
         ],
         'People' => [
             ['route' => 'admin.users',                       'label' => 'Users', 'match' => 'admin.users*'],
@@ -137,9 +144,19 @@
             </details>
         @endunless
 
+        @if (auth()->user()->isAdmin())
+            <a href="{{ route('admin.search') }}" class="ck-trigger" data-cmdk-open>
+                <i class="fas fa-magnifying-glass" aria-hidden="true"></i> Search <kbd>⌘K</kbd>
+            </a>
+        @endif
+
         <a href="{{ route('home') }}" class="ad-nav-site">View the site &rarr;</a>
     </div>
 </nav>
+
+@if (auth()->user()->isAdmin())
+    @include('admin._cmdk')
+@endif
 
 @push('styles')
 <style>
@@ -268,7 +285,8 @@
     }
     /* Once the jump menu is present it takes the auto margin, so the site link
        only needs its own gap. */
-    .ad-jump ~ .ad-nav-site { margin-left: 18px; }
+    .ad-jump ~ .ad-nav-site, .ck-trigger ~ .ad-nav-site { margin-left: 18px; }
+    .ad-jump ~ .ck-trigger { margin-left: 12px; }
     .ad-nav-site:hover { color: var(--ath-teal, #038b89); }
 
     @media (max-width: 720px) {

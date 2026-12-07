@@ -208,7 +208,8 @@ class SessionPromptsTest extends TestCase
         $panel->update(['recording_url' => 'https://streamyard.com/e/aw3455fycpkx']);
 
         $html = (new PanelRecap($panel, 'Rae'))->build()->render();
-        $this->assertStringContainsString('https://skillscoop.org/sessions/founders-build-live#prompts', $html);
+        // Tagged, so a visit from the email counts as Email in the funnels.
+        $this->assertStringContainsString('https://skillscoop.org/sessions/founders-build-live?utm_source=email&amp;utm_medium=email&amp;utm_campaign=recap-founders-build-live#prompts', $html);
 
         $panel->prompts()->delete();
         $html = (new PanelRecap($panel->fresh(), 'Rae'))->build()->render();
@@ -342,8 +343,8 @@ class SessionPromptsTest extends TestCase
         $html = $built->render();
 
         $this->assertStringContainsString('Hi Rae,', $html);
-        $this->assertStringContainsString('https://skillscoop.org/sessions/panel-4#prompts', $html);
-        $this->assertStringContainsString('https://skillscoop.org/sessions/founders-build-live#prompts', $html);
+        $this->assertMatchesRegularExpression('#https://skillscoop\.org/sessions/panel-4\?utm_source=email&amp;utm_medium=email&amp;utm_campaign=prompts-[a-z0-9-]+\#prompts#', $html);
+        $this->assertMatchesRegularExpression('#https://skillscoop\.org/sessions/founders-build-live\?utm_source=email&amp;utm_medium=email&amp;utm_campaign=prompts-[a-z0-9-]+\#prompts#', $html);
         $this->assertStringContainsString('Prompts from Abisola Areola.', $html);
         $this->assertStringContainsString('Prompts from Bola Naomi Soko.', $html);
         // Panel 4 has speakers whose prompts are not up yet.

@@ -68,6 +68,11 @@ class SiteUrls
             }
         }
 
+        // The prompts library, once there are prompts in it.
+        if ($latestPrompt = \App\Models\SessionPrompt::max('updated_at')) {
+            $dated['/prompts'] ??= \Illuminate\Support\Carbon::parse($latestPrompt);
+        }
+
         foreach (Pathway::active()->orderByDesc('is_pilot')->orderBy('name')->get() as $pathway) {
             $dated['/programs/'.$pathway->slug] ??= $pathway->updated_at;
         }

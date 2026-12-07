@@ -32,6 +32,9 @@ Route::get('/sessions/{panelSession}/calendar', [PageController::class, 'session
 Route::post('/sessions/{panelSession}/prompts', [\App\Http\Controllers\SessionPromptController::class, 'unlock'])
     ->middleware('throttle:10,60')
     ->name('sessions.prompts.unlock');
+// Every session's prompts in one place. Bodies show only for sessions the
+// visitor has unlocked, same rule and same cookie as the session pages.
+Route::get('/prompts', [\App\Http\Controllers\PromptLibraryController::class, 'index'])->name('prompts.library');
 // Declared after /sessions/register so the literal path is matched first and
 // a panel can never be looked up by the slug "register".
 Route::get('/sessions/{panelSession}', [PageController::class, 'session'])->name('sessions.show');
@@ -246,6 +249,36 @@ Route::middleware(['auth', 'verified', 'admin'])->prefix('admin')->name('admin.'
         ->name('prompts.update');
     Route::delete('/prompts/{prompt}', [\App\Http\Controllers\Admin\SessionPromptAdminController::class, 'destroy'])
         ->name('prompts.destroy');
+
+    // Campaigns: every email to many people, previewed, tested and sent
+    // from one board. campaigns:send delivers them a batch a minute.
+    Route::get('/campaigns', [\App\Http\Controllers\Admin\CampaignAdminController::class, 'index'])
+        ->name('campaigns.index');
+    Route::get('/campaigns/{key}', [\App\Http\Controllers\Admin\CampaignAdminController::class, 'show'])
+        ->name('campaigns.show');
+    Route::get('/campaigns/{key}/preview', [\App\Http\Controllers\Admin\CampaignAdminController::class, 'preview'])
+        ->name('campaigns.preview');
+    Route::post('/campaigns/{key}/test', [\App\Http\Controllers\Admin\CampaignAdminController::class, 'test'])
+        ->middleware('throttle:10,1')->name('campaigns.test');
+    Route::post('/campaigns/{key}/send', [\App\Http\Controllers\Admin\CampaignAdminController::class, 'send'])
+        ->name('campaigns.send');
+    Route::post('/campaigns/{key}/cancel', [\App\Http\Controllers\Admin\CampaignAdminController::class, 'cancel'])
+        ->name('campaigns.cancel');
+
+    // Insights: what each speaker still owes, whether the audience comes
+    // back, and how far people get. Read-only.
+    Route::get('/speakers/tracker', [\App\Http\Controllers\Admin\InsightsAdminController::class, 'speakers'])
+        ->name('speakers.tracker');
+    Route::get('/insights/audience', [\App\Http\Controllers\Admin\InsightsAdminController::class, 'audience'])
+        ->name('insights.audience');
+    Route::get('/insights/funnels', [\App\Http\Controllers\Admin\InsightsAdminController::class, 'funnels'])
+        ->name('insights.funnels');
+
+    // Find anyone by name or address, and everything about them on one page.
+    Route::get('/search', [\App\Http\Controllers\Admin\PersonSearchController::class, 'search'])
+        ->middleware('throttle:120,1')->name('search');
+    Route::get('/people/{email}', [\App\Http\Controllers\Admin\PersonSearchController::class, 'person'])
+        ->where('email', '[^/]+')->name('people.show');
 
     // Speakers are their own table because people return across panels.
     Route::get('/speakers', [\App\Http\Controllers\Admin\PanelAdminController::class, 'speakers'])
@@ -675,6 +708,10 @@ Route::get('/llms.txt', function () {
                 ? ($panel->recording_url ? 'recording available' : 'took place')
                 : 'upcoming';
             $body .= "- [{$panel->tagline}]({$base}/sessions/{$panel->slug}): {$when}, {$status}\n";
+        }
+
+        if (\App\Models\SessionPrompt::exists()) {
+            $body .= "\nThe prompts speakers used in the live builds are collected at {$base}/prompts (free; each session's prompts show after giving a name and email).\n";
         }
     }
 
