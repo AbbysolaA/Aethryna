@@ -135,6 +135,8 @@
         if (e.key === 'ArrowDown') { e.preventDefault(); if (items.length) { active = (active + 1) % items.length; highlight(); } }
         else if (e.key === 'ArrowUp') { e.preventDefault(); if (items.length) { active = (active - 1 + items.length) % items.length; highlight(); } }
         else if (e.key === 'Enter' && items[active]) { e.preventDefault(); window.location.href = items[active].url; }
+        // A search field's own Escape only clears it; close the palette instead.
+        else if (e.key === 'Escape') { e.preventDefault(); dialog.close(); }
     });
     // A click on the backdrop closes it.
     dialog.addEventListener('click', function (e) { if (e.target === dialog) dialog.close(); });

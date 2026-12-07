@@ -59,7 +59,8 @@ class AdminInsightsTest extends TestCase
             ->assertOk()
             ->assertSee('Abisola')
             ->assertSee('Contacts in the bank')
-            ->assertSee('Needs attention')
+            ->assertSee('To do')
+            ->assertSee('Month at a glance')
             // Happened, no recording.
             ->assertSee('Panel 4 has happened but has no recording link yet.')
             // Online, in two days, no link.
