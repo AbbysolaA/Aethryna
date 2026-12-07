@@ -38,6 +38,12 @@ class PanelRecap extends Mailable
             ->text('emails.panel-recap-text', $data);
     }
 
+    /** The utm_campaign its links carry, and the Campaigns page reads. */
+    public static function trackingCode(PanelSession $panel): string
+    {
+        return 'recap-'.$panel->slug;
+    }
+
     protected function messagePayload(): array
     {
         $p = $this->panel;
@@ -51,6 +57,13 @@ class PanelRecap extends Mailable
             ? ($panel->landing_path
                 ? 'https://skillscoop.org/'.ltrim($panel->landing_path, '/')
                 : 'https://skillscoop.org/sessions/'.$panel->slug)
+            : null;
+
+        // Links back to the site carry a campaign tag, so a visit from the
+        // email is counted as Email in the funnels. Not the visible URL
+        // further down: that one is there to be read and copied.
+        $tagged = fn (?string $url) => $url
+            ? $url.(str_contains($url, '?') ? '&' : '?').'utm_source=email&utm_medium=email&utm_campaign='.self::trackingCode($p)
             : null;
 
         $speakers = $p->relationLoaded('speakers') ? $p->speakers : $p->speakers()->get();
@@ -79,10 +92,10 @@ class PanelRecap extends Mailable
                 : null,
             'youtubeUrl'   => $youtube,
             // Only when the session actually has prompts to offer.
-            'promptsUrl'   => $p->prompts()->exists() ? $publicUrl($p).'#prompts' : null,
+            'promptsUrl'   => $p->prompts()->exists() ? $tagged($publicUrl($p)).'#prompts' : null,
             'nextTagline'  => $this->nextPanel?->tagline,
             'nextDate'     => $this->nextPanel?->event_date?->format('l j F Y, g.ia'),
-            'nextUrl'      => $publicUrl($this->nextPanel),
+            'nextUrl'      => $tagged($publicUrl($this->nextPanel)),
         ];
     }
 }

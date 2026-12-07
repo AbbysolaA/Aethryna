@@ -52,3 +52,9 @@ Schedule::command('sessions:remind')
     ->dailyAt('17:40')
     ->timezone('Europe/London')
     ->withoutOverlapping();
+
+// Campaigns started from the admin page go out a batch a minute. Idle when
+// nothing has been started, so it costs one query a minute.
+Schedule::command('campaigns:send')
+    ->everyMinute()
+    ->withoutOverlapping();

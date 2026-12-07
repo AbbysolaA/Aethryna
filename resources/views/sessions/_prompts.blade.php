@@ -8,6 +8,7 @@
             <span class="ath-sub">Try it yourself</span>
             <h2>The prompts from the live builds</h2>
             <p>The exact prompts our speakers used on screen, so you can build the same thing yourself. Every build used fictional or sample data only.</p>
+            <p><a href="{{ route('prompts.library') }}" class="ss-prompts-library">Browse every session's prompts in the library &rarr;</a></p>
         </div>
 
         @if ($promptsUnlocked)
