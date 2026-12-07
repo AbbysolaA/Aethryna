@@ -103,10 +103,24 @@
          a different and older file — this is the one in use. --}}
     <link rel="stylesheet" href="{{ asset('css/aethryna.css') }}?v={{ @filemtime(public_path('css/aethryna.css')) ?: '1' }}">
 
+    {{-- Admin screens get the app shell. Its styles are pushed here, before
+         the stack is written, so even a screen that does not include the
+         admin nav (an error page, say) is styled. --}}
+    @php($adminShell = \App\Support\AdminMenu::shellActive())
+    @if ($adminShell)
+        @include('admin._glass')
+        @include('admin.shell._styles')
+    @endif
+
     @stack('styles')
 </head>
-<body class="font-sans antialiased">
+<body class="font-sans antialiased{{ $adminShell ? ' as-body' : '' }}">
     @include('partials.gtm-body')
+    @if ($adminShell)
+        {{-- Admin screens are their own app: sidebar, top bar and the
+             screen, without the public site's header and footer. --}}
+        @include('admin.shell._frame')
+    @else
     {{-- The nav carries its own <nav>; the banner landmark around it is what
          tells a parser where the page masthead ends and the content begins. --}}
     <header role="banner">
@@ -118,6 +132,7 @@
     </main>
 
     @include('layouts.footer')
+    @endif
 
     {{-- Alpine is bundled by Vite above. It used to come from unpkg at a
          version range, which had to be resolved before the file could be

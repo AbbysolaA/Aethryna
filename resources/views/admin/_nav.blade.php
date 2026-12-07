@@ -21,75 +21,22 @@
 --}}
 @include('admin._glass')
 @php
-    // No "Overview / Dashboard" entry: the back link at the left of the bar is
-    // already the way to the dashboard, and listing it again made a one-item
-    // group that left a hole in the menu next to the longer ones.
-    $adminSections = [
-        'Assessment' => [
-            ['route' => 'admin.assessments.index', 'label' => 'Assessments', 'match' => 'admin.assessments.*'],
-            ['route' => 'admin.content',           'label' => 'Questions & pathways', 'match' => 'admin.content*'],
-            ['route' => 'admin.reports',           'label' => 'Reports', 'match' => 'admin.reports'],
-        ],
-        'Sessions' => [
-            ['route' => 'admin.panels.index',        'label' => 'Panels', 'match' => 'admin.panels.*'],
-            ['route' => 'admin.campaigns.index',     'label' => 'Campaigns', 'match' => 'admin.campaigns.*'],
-            ['route' => 'admin.speakers.tracker',    'label' => 'Speaker tracker', 'match' => 'admin.speakers.tracker'],
-            ['route' => 'admin.speakers.index',      'label' => 'Speakers', 'match' => 'admin.speakers.*'],
-            ['route' => 'admin.speaker-applications.index', 'label' => 'Speaker pitches', 'match' => 'admin.speaker-applications.*'],
-            ['route' => 'admin.registrations.index', 'label' => 'Registrations', 'match' => 'admin.registrations.*'],
-        ],
-        'Insights' => [
-            ['route' => 'admin.insights.audience', 'label' => 'Audience retention', 'match' => 'admin.insights.audience'],
-            ['route' => 'admin.insights.funnels',  'label' => 'Funnels', 'match' => 'admin.insights.funnels'],
-        ],
-        'People' => [
-            ['route' => 'admin.users',                       'label' => 'Users', 'match' => 'admin.users*'],
-            ['route' => 'admin.staff.index',                 'label' => 'Staff', 'match' => 'admin.staff.*'],
-            ['route' => 'admin.volunteers.index',            'label' => 'Volunteers', 'match' => 'admin.volunteers.*'],
-            ['route' => 'admin.volunteer-roles.index',       'label' => 'Positions', 'match' => 'admin.volunteer-roles.*'],
-            ['route' => 'admin.job-applications.index',      'label' => 'Job applications', 'match' => 'admin.job-applications.*'],
-            ['route' => 'admin.volunteer-documents.index',   'label' => 'Onboarding pack', 'match' => 'admin.volunteer-documents.*'],
-        ],
-        'Site' => [
-            ['route' => 'admin.posts.index', 'label' => 'Blog posts', 'match' => 'admin.posts.*'],
-        ],
-        'Governance' => [
-            ['route' => 'admin.risks.index',        'label' => 'Risks', 'match' => 'admin.risks.*'],
-            ['route' => 'admin.safeguarding.index', 'label' => 'Safeguarding', 'match' => 'admin.safeguarding.*'],
-        ],
-    ];
-
-    // The narrow roles hold one corner of admin each, so their menu offers
-    // that corner and nothing else. Links to screens that would 403 are not
-    // navigation, they are a list of doors that will not open.
-    $navUser = auth()->user();
-    if (! $navUser->isAdmin()) {
-        foreach ($adminSections as $group => $items) {
-            $adminSections[$group] = array_values(array_filter($items, fn ($item) => match (true) {
-                $navUser->isEditor()           => str_starts_with($item['match'], 'admin.posts.'),
-                $navUser->isSafeguardingLead() => str_starts_with($item['match'], 'admin.safeguarding.'),
-                default                        => false,
-            }));
-        }
-        $adminSections = array_filter($adminSections);
-    }
-
-    // Where we are. Falls back to nothing rather than guessing, so a screen not
-    // listed above shows a plain way back instead of claiming a wrong location.
-    $currentLabel = null;
-    $currentGroup = null;
-    foreach ($adminSections as $group => $items) {
-        foreach ($items as $item) {
-            if (request()->routeIs($item['match'])) {
-                $currentLabel = $item['label'];
-                $currentGroup = $group;
-                break 2;
-            }
-        }
-    }
-
+    // One definition of every destination, filtered by role: see AdminMenu.
+    $adminSections = \App\Support\AdminMenu::sections();
+    [$currentGroup, $currentItem] = \App\Support\AdminMenu::current($adminSections);
+    $currentLabel = $currentItem['label'] ?? null;
     $onDashboard = request()->routeIs('admin.dashboard');
+    $inShell = \App\Support\AdminMenu::shellActive();
 @endphp
+
+@if ($inShell)
+    @include('admin.shell._styles')
+    {{-- Inside the app shell the sidebar and top bar do this job; only the
+         palette is needed from here. --}}
+    @if (auth()->user()->isAdmin())
+        @include('admin._cmdk')
+    @endif
+@else
 
 <nav class="ad-nav" aria-label="Admin">
     <div class="ath-container ad-nav-inner">
@@ -156,6 +103,7 @@
 
 @if (auth()->user()->isAdmin())
     @include('admin._cmdk')
+@endif
 @endif
 
 @push('styles')
