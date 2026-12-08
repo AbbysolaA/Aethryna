@@ -31,9 +31,9 @@
                 <div class="gl-kpi-value">{{ $perPerson }}</div>
             </div>
             <div class="gl-card gl-reveal" style="--i:4">
-                <div class="gl-kpi-label"><span class="gl-kpi-icon"><i class="fas fa-file-import" aria-hidden="true"></i></span> Imported, no session</div>
+                <div class="gl-kpi-label"><span class="gl-kpi-icon"><i class="fas fa-file-import" aria-hidden="true"></i></span> In the bank, no session</div>
                 <div class="gl-kpi-value">{{ $imported }}</div>
-                <p class="gl-small gl-muted" style="margin:6px 0 0">Outside the grid: they joined from the EmailOctopus list.</p>
+                <p class="gl-small gl-muted" style="margin:6px 0 0">Outside the grid: imported from EmailOctopus, joined the waitlist or asked for prompts.</p>
             </div>
         </div>
 

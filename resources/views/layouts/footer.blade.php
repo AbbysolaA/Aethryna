@@ -111,6 +111,7 @@
                         @else
                             <form class="newsletter-form" action="{{ route('waitlist.store') }}" method="POST">
                                 @csrf
+                                <div style="position:absolute; left:-9999px;" aria-hidden="true"><label for="wl_reference">Reference</label><input id="wl_reference" name="wl_reference" type="text" tabindex="-1" autocomplete="off"></div>
                                 <label for="footer-waitlist-email" class="sr-only">Your email address</label>
                                 <input type="email" id="footer-waitlist-email" name="email" placeholder="Your email address" required>
                                 <button type="submit" aria-label="Join the waitlist"><i class="fas fa-paper-plane" aria-hidden="true"></i></button>

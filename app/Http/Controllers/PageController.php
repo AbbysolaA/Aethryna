@@ -147,6 +147,15 @@ class PageController extends Controller
 
     public function registerSession(Request $request)
     {
+        // Same honeypot convention as the other public forms. A silent
+        // success, so a bot learns nothing and no confirmation email goes.
+        if ($request->filled('sr_reference')) {
+            \Illuminate\Support\Facades\Log::info('Session registration honeypot triggered', ['ip' => $request->ip()]);
+
+            return redirect()->to(url()->previous().'#register-section')
+                ->with('success', "Thank you for registering! We'll send you details about our next panel session to your email address.");
+        }
+
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|max:255',

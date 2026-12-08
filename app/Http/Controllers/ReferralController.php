@@ -86,7 +86,7 @@ class ReferralController extends Controller
 
         $validated['consent_confirmed'] = $consentGiven;
 
-        $referral = Referral::create($validated);
+        $referral = Referral::create($validated + ['status' => 'new', 'status_changed_at' => now()]);
 
         // Fail-soft: never lose a referral because email delivery hiccups.
         try {

@@ -76,7 +76,8 @@ class ReferralReceived extends Mailable
             'role'             => $r->referrer_role,
             'context'          => $r->context,
             'submittedAt'      => $submittedAt,
-            'dashboardUrl'     => null,
+            // Pinned to the public domain, like every link in an email.
+            'dashboardUrl'     => 'https://skillscoop.org/admin/referrals/'.$r->id,
         ];
     }
 

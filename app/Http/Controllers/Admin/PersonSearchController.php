@@ -37,6 +37,8 @@ class PersonSearchController extends Controller
         [VolunteerEngagement::class, 'offer_name', 'offer_email', 'volunteer'],
         [Assessment::class, 'contact_name', 'contact_email', 'assessment'],
         [\App\Models\PartnerBrief::class, 'contact_name', 'email', 'brief'],
+        [\App\Models\Referral::class, 'referrer_name', 'referrer_email', 'made a referral'],
+        [\App\Models\Referral::class, 'referred_first_name', 'referred_contact', 'referred'],
     ];
 
     public function search(Request $request)
@@ -67,6 +69,8 @@ class PersonSearchController extends Controller
             ->orderByDesc('created_at')->get();
 
         $briefs = $match(\App\Models\PartnerBrief::query())->orderByDesc('created_at')->get();
+        $referrals = \App\Models\Referral::whereRaw('lower(referrer_email) = ?', [$email])
+            ->orWhereRaw('lower(referred_contact) = ?', [$email])->orderByDesc('created_at')->get();
 
         $recaps = PanelRecapSend::whereRaw('lower(email) = ?', [$email])->get();
         $broadcasts = BroadcastSend::whereRaw('lower(email) = ?', [$email])->get();
@@ -78,16 +82,18 @@ class PersonSearchController extends Controller
             ->sortByDesc('when')->values();
 
         $found = $registrations->count() + $unlocks->count() + ($user ? 1 : 0) + $pitches->count()
-            + $jobs->count() + $volunteering->count() + $assessments->count() + $briefs->count();
+            + $jobs->count() + $volunteering->count() + $assessments->count() + $briefs->count() + $referrals->count();
 
         abort_if($found === 0, 404);
 
         $name = collect([$user?->name, $registrations->first()?->name, $unlocks->first()?->name, $pitches->first()?->name,
             $jobs->first()?->name, $volunteering->first()?->offer_name, $assessments->first()?->contact_name,
-            $briefs->first()?->contact_name])->filter()->first();
+            $briefs->first()?->contact_name,
+            $referrals->first(fn ($r) => strtolower((string) $r->referrer_email) === $email)?->referrer_name,
+            $referrals->first(fn ($r) => strtolower((string) $r->referred_contact) === $email)?->referred_first_name])->filter()->first();
 
         return view('admin.people.show', compact(
-            'email', 'name', 'registrations', 'unlocks', 'user', 'pitches', 'jobs', 'volunteering', 'assessments', 'emails', 'briefs'
+            'email', 'name', 'registrations', 'unlocks', 'user', 'pitches', 'jobs', 'volunteering', 'assessments', 'emails', 'briefs', 'referrals'
         ) + [
             'channel' => $registrations->isNotEmpty() ? Funnels::registrationChannel($registrations->last()) : ($unlocks->last()?->sourceLabel()),
             'since'   => collect([$registrations->min('created_at'), $unlocks->min('created_at'), $user?->created_at])->filter()->min(),
@@ -116,6 +122,10 @@ class PersonSearchController extends Controller
                 ->get([$nameCol, $emailCol])
                 ->each(function ($row) use ($people, $nameCol, $emailCol, $label) {
                     $email = strtolower($row->{$emailCol});
+                    // A referred person's contact can be a phone number.
+                    if (! str_contains($email, '@')) {
+                        return;
+                    }
                     $entry = $people->get($email, ['name' => null, 'tags' => []]);
                     $entry['name'] ??= $row->{$nameCol};
                     $entry['tags'][$label] = true;
