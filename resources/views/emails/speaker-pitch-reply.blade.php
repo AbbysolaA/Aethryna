@@ -11,7 +11,7 @@
     <tr>
         <td class="sc-pad" style="padding:36px 32px 0 32px;">
             <p style="margin:0 0 10px 0; font-family:'Karla',Arial,Helvetica,sans-serif; font-size:12px; font-weight:700; letter-spacing:1.6px; text-transform:uppercase; color:#055860;">
-                Your pitch: {{ $talkTitle }}
+                {{ $label ?? 'Your pitch' }}: {{ $talkTitle }}
             </p>
             <h1 class="sc-h1" style="margin:0; font-family:Georgia,'Times New Roman',serif; font-size:30px; line-height:38px; font-weight:400; color:#055860;">
                 {{ $subject }}

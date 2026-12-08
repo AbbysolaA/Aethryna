@@ -290,11 +290,26 @@ class PageController extends Controller
     // ── Partners ─────────────────────────────────────────────────────────────
     public function partners()
     {
-        return view('partners');
+        // The tracks taking learners, from the database, so the form cannot
+        // drift from the site again: it listed four while the site said five.
+        return view('partners', ['tracks' => \App\Models\PartnerBrief::tracks()]);
     }
 
+    /**
+     * A brief from the /partners form. Kept as a record the team works
+     * through in the admin (Partners > Briefs), as well as emailed: it used
+     * to be emailed only, so a lost email was a lost brief and nothing
+     * showed which briefs were waiting.
+     */
     public function partnerEnquiry(Request $request)
     {
+        // Same honeypot convention as the other public forms.
+        if ($request->filled('pb_reference')) {
+            \Illuminate\Support\Facades\Log::info('Partner brief honeypot triggered', ['ip' => $request->ip()]);
+
+            return redirect()->route('partners')->with('enquiry_sent', true);
+        }
+
         $validated = $request->validate([
             'organisation' => 'required|string|max:255',
             'contact_name' => 'required|string|max:255',
@@ -303,10 +318,30 @@ class PageController extends Controller
             'message'      => 'required|string|max:3000',
         ]);
 
-        Mail::raw(
-            "New partner enquiry\n\nOrganisation: {$validated['organisation']}\nContact: {$validated['contact_name']}\nEmail: {$validated['email']}\nBrief type: {$validated['brief_type']}\n\n{$validated['message']}",
-            fn ($m) => $m->to('hello@skillscoop.org')->subject("Partner enquiry from {$validated['organisation']}")
-        );
+        $attribution = \App\Http\Middleware\CaptureUtmAttribution::forRegistration($request);
+
+        $brief = \App\Models\PartnerBrief::create($attribution + [
+            'organisation'      => $validated['organisation'],
+            'contact_name'      => $validated['contact_name'],
+            'email'             => strtolower(trim($validated['email'])),
+            'requested_track'   => $validated['brief_type'],
+            'message'           => $validated['message'],
+            'status'            => 'new',
+            'status_changed_at' => now(),
+        ]);
+
+        // The email still goes, so the inbox keeps working as before; it
+        // now links to the record. A failed email no longer loses the brief.
+        try {
+            Mail::raw(
+                "New partner brief\n\nOrganisation: {$validated['organisation']}\nContact: {$validated['contact_name']}\nEmail: {$validated['email']}\nTrack they suggested: {$validated['brief_type']}\n\n{$validated['message']}\n\nTrack it in the admin: ".route('admin.briefs.show', $brief),
+                fn ($m) => $m->to(config('organisation.email', 'hello@skillscoop.org'))
+                    ->replyTo($validated['email'], $validated['contact_name'])
+                    ->subject("Partner brief from {$validated['organisation']}")
+            );
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error('Partner brief notification failed', ['brief' => $brief->id, 'error' => $e->getMessage()]);
+        }
 
         return redirect()->route('partners')->with('enquiry_sent', true);
     }

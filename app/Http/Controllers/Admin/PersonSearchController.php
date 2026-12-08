@@ -36,6 +36,7 @@ class PersonSearchController extends Controller
         [JobApplication::class, 'name', 'email', 'applied'],
         [VolunteerEngagement::class, 'offer_name', 'offer_email', 'volunteer'],
         [Assessment::class, 'contact_name', 'contact_email', 'assessment'],
+        [\App\Models\PartnerBrief::class, 'contact_name', 'email', 'brief'],
     ];
 
     public function search(Request $request)
@@ -65,6 +66,8 @@ class PersonSearchController extends Controller
             ->when($user, fn ($q) => $q->orWhere('user_id', $user->id))
             ->orderByDesc('created_at')->get();
 
+        $briefs = $match(\App\Models\PartnerBrief::query())->orderByDesc('created_at')->get();
+
         $recaps = PanelRecapSend::whereRaw('lower(email) = ?', [$email])->get();
         $broadcasts = BroadcastSend::whereRaw('lower(email) = ?', [$email])->get();
         $panelNames = PanelSession::whereIn('id', $recaps->pluck('panel_session_id'))->pluck('tagline', 'id');
@@ -75,15 +78,16 @@ class PersonSearchController extends Controller
             ->sortByDesc('when')->values();
 
         $found = $registrations->count() + $unlocks->count() + ($user ? 1 : 0) + $pitches->count()
-            + $jobs->count() + $volunteering->count() + $assessments->count();
+            + $jobs->count() + $volunteering->count() + $assessments->count() + $briefs->count();
 
         abort_if($found === 0, 404);
 
         $name = collect([$user?->name, $registrations->first()?->name, $unlocks->first()?->name, $pitches->first()?->name,
-            $jobs->first()?->name, $volunteering->first()?->offer_name, $assessments->first()?->contact_name])->filter()->first();
+            $jobs->first()?->name, $volunteering->first()?->offer_name, $assessments->first()?->contact_name,
+            $briefs->first()?->contact_name])->filter()->first();
 
         return view('admin.people.show', compact(
-            'email', 'name', 'registrations', 'unlocks', 'user', 'pitches', 'jobs', 'volunteering', 'assessments', 'emails'
+            'email', 'name', 'registrations', 'unlocks', 'user', 'pitches', 'jobs', 'volunteering', 'assessments', 'emails', 'briefs'
         ) + [
             'channel' => $registrations->isNotEmpty() ? Funnels::registrationChannel($registrations->last()) : ($unlocks->last()?->sourceLabel()),
             'since'   => collect([$registrations->min('created_at'), $unlocks->min('created_at'), $user?->created_at])->filter()->min(),

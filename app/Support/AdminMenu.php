@@ -47,6 +47,9 @@ class AdminMenu
                 $item('admin.speaker-applications.index', 'Speaker pitches', 'admin.speaker-applications.*', 'fa-hand'),
                 $item('admin.registrations.index', 'Registrations', 'admin.registrations.*', 'fa-clipboard-list'),
             ],
+            'Partners' => [
+                $item('admin.briefs.index', 'Briefs', 'admin.briefs.*', 'fa-handshake'),
+            ],
             'Insights' => [
                 $item('admin.insights.audience', 'Audience retention', 'admin.insights.audience', 'fa-table-cells'),
                 $item('admin.insights.funnels', 'Funnels', 'admin.insights.funnels', 'fa-filter'),
@@ -110,6 +113,7 @@ class AdminMenu
             'admin.volunteers.index'            => VolunteerEngagement::where('status', 'applied')->count(),
             'admin.speaker-applications.index'  => SpeakerApplication::where('status', 'new')->count(),
             'admin.job-applications.index'      => JobApplication::where('status', 'new')->count(),
+            'admin.briefs.index'                => \App\Models\PartnerBrief::where('status', 'new')->count(),
         ]);
     }
 }

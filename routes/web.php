@@ -280,6 +280,18 @@ Route::middleware(['auth', 'verified', 'admin'])->prefix('admin')->name('admin.'
     Route::get('/people/{email}', [\App\Http\Controllers\Admin\PersonSearchController::class, 'person'])
         ->where('email', '[^/]+')->name('people.show');
 
+    // Partner briefs from /partners: matched to a track, reviewed, followed up.
+    Route::get('/briefs', [\App\Http\Controllers\Admin\PartnerBriefAdminController::class, 'index'])
+        ->name('briefs.index');
+    Route::get('/briefs/{brief}', [\App\Http\Controllers\Admin\PartnerBriefAdminController::class, 'show'])
+        ->name('briefs.show');
+    Route::patch('/briefs/{brief}', [\App\Http\Controllers\Admin\PartnerBriefAdminController::class, 'update'])
+        ->name('briefs.update');
+    Route::post('/briefs/{brief}/notes', [\App\Http\Controllers\Admin\PartnerBriefAdminController::class, 'note'])
+        ->name('briefs.note');
+    Route::post('/briefs/{brief}/message', [\App\Http\Controllers\Admin\PartnerBriefAdminController::class, 'message'])
+        ->middleware('throttle:20,1')->name('briefs.message');
+
     // Speakers are their own table because people return across panels.
     Route::get('/speakers', [\App\Http\Controllers\Admin\PanelAdminController::class, 'speakers'])
         ->name('speakers.index');
@@ -507,7 +519,9 @@ Route::prefix('assessment')->name('assessment.')->group(function () {
 
 // ── Partners ──────────────────────────────────────────────────────────────────
 Route::get('/partners', [PageController::class, 'partners'])->name('partners');
-Route::post('/partners/enquiry', [PageController::class, 'partnerEnquiry'])->name('partners.enquiry');
+Route::post('/partners/enquiry', [PageController::class, 'partnerEnquiry'])
+    ->middleware('throttle:5,60')
+    ->name('partners.enquiry');
 
 // ── AI Labs ───────────────────────────────────────────────────────────────────
 Route::get('/ai-labs', [PageController::class, 'aiLabs'])->name('ai-labs');
