@@ -206,6 +206,11 @@
             <div class="form-card">
                 <form action="{{ route('partners.enquiry') }}" method="POST" class="partner-form">
                     @csrf
+                    {{-- Honeypot: hidden from people, filled in by bots. --}}
+                    <div style="position:absolute; left:-9999px;" aria-hidden="true">
+                        <label for="pb_reference">Reference</label>
+                        <input id="pb_reference" name="pb_reference" type="text" tabindex="-1" autocomplete="off">
+                    </div>
 
                     @if($errors->any())
                         <div class="form-errors">
@@ -233,10 +238,9 @@
                         <label for="brief_type">Which track does your brief best fit?</label>
                         <select id="brief_type" name="brief_type" required>
                             <option value="" disabled {{ old('brief_type') ? '' : 'selected' }}>Select a track</option>
-                            <option value="Project Management and Delivery" {{ old('brief_type') === 'Project Management and Delivery' ? 'selected' : '' }}>Project Management and Delivery</option>
-                            <option value="Data and AI Analytics" {{ old('brief_type') === 'Data and AI Analytics' ? 'selected' : '' }}>Data and AI Analytics</option>
-                            <option value="Product Design and Marketing" {{ old('brief_type') === 'Product Design and Marketing' ? 'selected' : '' }}>Product Design and Marketing</option>
-                            <option value="Software Development" {{ old('brief_type') === 'Software Development' ? 'selected' : '' }}>Software Development</option>
+                            @foreach (($tracks ?? \App\Models\PartnerBrief::tracks()) as $track)
+                                <option value="{{ $track }}" {{ old('brief_type') === $track ? 'selected' : '' }}>{{ $track }}</option>
+                            @endforeach
                             <option value="Not sure" {{ old('brief_type') === 'Not sure' ? 'selected' : '' }}>Not sure yet</option>
                         </select>
                     </div>

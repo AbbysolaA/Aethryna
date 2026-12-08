@@ -1,6 +1,6 @@
 {!! strtoupper($subject) !!}
 
-Your pitch: {!! $talkTitle !!}
+{!! $label ?? 'Your pitch' !!}: {!! $talkTitle !!}
 
 {!! $body !!}
 

@@ -27,7 +27,7 @@
         </div>
 
         <div class="gl-grid gl-grid-4 gl-section">
-            @foreach ([['Sessions', $registrations->whereNotNull('panel_session_id')->pluck('panel_session_id')->unique()->count(), 'fa-ticket'], ['Prompt unlocks', $unlocks->count(), 'fa-unlock-keyhole'], ['Emails from campaigns', $emails->count(), 'fa-paper-plane'], ['Applications', $pitches->count() + $jobs->count() + $volunteering->count(), 'fa-file-signature']] as $i => [$label, $value, $icon])
+            @foreach ([['Sessions', $registrations->whereNotNull('panel_session_id')->pluck('panel_session_id')->unique()->count(), 'fa-ticket'], ['Prompt unlocks', $unlocks->count(), 'fa-unlock-keyhole'], ['Emails from campaigns', $emails->count(), 'fa-paper-plane'], ['Applications and briefs', $pitches->count() + $jobs->count() + $volunteering->count() + $briefs->count(), 'fa-file-signature']] as $i => [$label, $value, $icon])
                 <div class="gl-card gl-reveal" style="--i:{{ $i + 1 }}">
                     <div class="gl-kpi-label"><span class="gl-kpi-icon"><i class="fas {{ $icon }}" aria-hidden="true"></i></span>{{ $label }}</div>
                     <div class="gl-kpi-value">{{ $value }}</div>
@@ -71,7 +71,7 @@
             </section>
 
             <section class="gl-card gl-reveal" style="--i:8">
-                <div class="gl-card-head"><h2>Applications and assessments</h2></div>
+                <div class="gl-card-head"><h2>Applications, briefs and assessments</h2></div>
                 <ul class="gl-list">
                     @foreach ($pitches as $p)
                         <li><span>Speaker pitch <span class="gl-chip is-plain">{{ $p->statusLabel() }}</span></span><a href="{{ route('admin.speaker-applications.show', $p) }}" style="margin-left:auto">Open</a></li>
@@ -82,10 +82,13 @@
                     @foreach ($volunteering as $v)
                         <li><span>Volunteering <span class="gl-chip is-plain">{{ ucfirst($v->status) }}</span></span><a href="{{ route('admin.volunteers.index') }}" style="margin-left:auto">Open</a></li>
                     @endforeach
+                    @foreach ($briefs as $b)
+                        <li><span>Partner brief: {{ $b->organisation }} <span class="gl-chip is-plain">{{ $b->statusLabel() }}</span></span><a href="{{ route('admin.briefs.show', $b) }}" style="margin-left:auto">Open</a></li>
+                    @endforeach
                     @foreach ($assessments as $a)
                         <li><span>Assessment <span class="gl-chip is-plain">{{ ucfirst($a->status) }}</span></span><a href="{{ route('admin.assessments.show', $a) }}" style="margin-left:auto">Open</a></li>
                     @endforeach
-                    @if ($pitches->isEmpty() && $jobs->isEmpty() && $volunteering->isEmpty() && $assessments->isEmpty())
+                    @if ($pitches->isEmpty() && $jobs->isEmpty() && $volunteering->isEmpty() && $assessments->isEmpty() && $briefs->isEmpty())
                         <li class="gl-muted gl-small">None.</li>
                     @endif
                 </ul>

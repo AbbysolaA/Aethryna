@@ -80,6 +80,21 @@ class Attention
             $items[] = self::item('info', $offers.' '.($offers === 1 ? 'person' : 'people').' offered to speak and have not had the pitch link.', route('admin.campaigns.show', 'speaker-invite'), 'Send');
         }
 
+        // Partner briefs that have sat in a stage too long, each by name.
+        foreach (\App\Models\PartnerBrief::open()->orderBy('status_changed_at')->get()->filter->isStale() as $brief) {
+            $wait = $brief->inStageSince()->diffForHumans(['parts' => 1, 'syntax' => \Carbon\CarbonInterface::DIFF_ABSOLUTE]);
+            $items[] = self::item('warn', match ($brief->status) {
+                'new'          => $brief->organisation.'\'s brief has waited '.$wait.' for a first look.',
+                'needs_answer' => $brief->organisation.' has not answered our question for '.$wait.'.',
+                default        => $brief->organisation.'\'s brief has been ready to match for '.$wait.'.',
+            }, route('admin.briefs.show', $brief), 'Open');
+        }
+
+        $freshBriefs = \App\Models\PartnerBrief::where('status', 'new')->get()->reject->isStale()->count();
+        if ($freshBriefs) {
+            $items[] = self::item('info', $freshBriefs.' new partner '.($freshBriefs === 1 ? 'brief' : 'briefs').' to look at.', route('admin.briefs.index'), 'Read');
+        }
+
         $pitches = SpeakerApplication::where('status', 'new')->count();
         if ($pitches) {
             $items[] = self::item('info', $pitches.' speaker '.($pitches === 1 ? 'pitch' : 'pitches').' waiting for a reply.', route('admin.speaker-applications.index'), 'Read');
