@@ -58,6 +58,16 @@ class Attention
             $items[] = $gap;
         }
 
+        // The mailing-list copy in EmailOctopus: people who did not reach it,
+        // and the case where it is not connected at all on the live site.
+        $unsynced = \App\Models\EmailSyncFailure::unresolved()->count();
+        if ($unsynced) {
+            $items[] = self::item('warn', $unsynced.' '.($unsynced === 1 ? 'person did' : 'people did').' not reach EmailOctopus.', route('admin.sync.index'), 'Retry');
+        }
+        if (app()->environment('production') && ! app(\App\Services\EmailOctopusService::class)->isConfigured()) {
+            $items[] = self::item('warn', 'EmailOctopus is not connected, so new sign-ups are not reaching it.', route('admin.sync.index'), 'Check');
+        }
+
         $overdue = Risk::where('status', '!=', 'closed')->whereNotNull('review_due')->whereDate('review_due', '<', now())->count();
         if ($overdue) {
             $items[] = self::item('warn', $overdue.' '.($overdue === 1 ? 'risk is' : 'risks are').' overdue for review.', route('admin.risks.index'), 'Review');

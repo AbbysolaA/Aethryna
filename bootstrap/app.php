@@ -31,6 +31,10 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\CaptureUtmAttribution::class,
         ]);
 
+        // Global, because the Resend package's webhook route sits outside the
+        // web group. Closes it unless a signing secret is configured.
+        $middleware->append(\App\Http\Middleware\CloseUnusedResendWebhook::class);
+
         $middleware->alias([
             'admin' => \App\Http\Middleware\AdminMiddleware::class,
             'coach' => \App\Http\Middleware\CoachMiddleware::class,
