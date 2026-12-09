@@ -30,6 +30,7 @@ class Campaigns
             ->filter(fn ($p) => $p->prompts_count > 0)
             ->each(fn ($p) => $campaigns->push(new PromptsCampaign($p)));
 
+        $campaigns->push(new CohortInviteCampaign());
         $campaigns->push(new SpeakerInviteCampaign());
 
         return $campaigns->values();
@@ -39,6 +40,10 @@ class Campaigns
     {
         if ($key === 'speaker-invite') {
             return new SpeakerInviteCampaign();
+        }
+
+        if ($key === \App\Mail\CohortInvite::TRACKING) {
+            return new CohortInviteCampaign();
         }
 
         foreach (['recap-' => RecapCampaign::class, 'prompts-' => PromptsCampaign::class] as $prefix => $class) {

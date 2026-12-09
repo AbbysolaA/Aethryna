@@ -135,14 +135,9 @@ class SessionRegistration extends Model
             return null;
         }
 
-        $platform = match (strtolower($this->utm_source)) {
-            'facebook', 'fb', 'meta' => 'Facebook',
-            'tiktok'                 => 'TikTok',
-            'instagram', 'ig'        => 'Instagram',
-            'linkedin'               => 'LinkedIn',
-            'google'                 => 'Google',
-            default                  => ucfirst($this->utm_source),
-        };
+        // One list of platform names for the whole site (TrafficSource), so
+        // chatgpt.com reads as ChatGPT here as it does in the funnels.
+        $platform = \App\Support\TrafficSource::label($this->utm_source);
 
         // The medium says whether money changed hands. A tagged organic post
         // and a paid placement should not be counted as the same thing when

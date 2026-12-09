@@ -27,11 +27,14 @@
         <td class="sc-pad" style="padding:24px 32px 0 32px;">
             <p style="margin:0; font-family:'Karla',Arial,Helvetica,sans-serif; font-size:16px; line-height:26px; color:#2b333a;">
                 <strong>{{ $name }}</strong> ({{ $interestLabel }}) registered for
-                <strong>{{ $panelTagline ?: 'the next panel' }}</strong>@if ($panelDate), {{ $panelDate }}@endif.
+                <strong>{{ $panelTagline ?: 'session updates (no session is scheduled yet)' }}</strong>@if ($panelDate), {{ $panelDate }}@endif.
                 @if ($panelCount)
                     That takes it to {{ $panelCount }} {{ $panelCount === 1 ? 'registration' : 'registrations' }}.
                 @endif
             </p>
+            @if ($cohortNote)
+                <p style="margin:14px 0 0 0; padding:12px 14px; border-radius:6px; background-color:#fdf3e2; font-family:'Karla',Arial,Helvetica,sans-serif; font-size:15px; line-height:24px; color:#6b4100;">{{ $cohortNote }}</p>
+            @endif
         </td>
     </tr>
 

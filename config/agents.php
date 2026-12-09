@@ -59,7 +59,7 @@ return [
         '/ai-labs'         => ['title' => 'AI Labs',             'description' => 'How AI is taught — a verification-first method, a community practice space, and the AI Labs Fellowship.'],
         '/impact'          => ['title' => 'Impact',              'description' => 'What we measure and why: completion, confidence, and real routes into work.'],
         '/stories'         => ['title' => 'Stories',             'description' => 'Stories from learners, mentors and partners in the community.'],
-        '/sessions'        => ['title' => 'Sessions',            'description' => 'A free monthly public panel series on AI, work and inclusion. Open to everyone.'],
+        '/sessions'        => ['title' => 'Sessions',            'description' => 'A free monthly public panel series on AI, work and inclusion. Open to everyone. Registering here is for the talks only, not an application for the programme (apply at /register).'],
         '/partners'        => ['title' => 'Partner with us',     'description' => 'How funders, employers and delivery partners work with Skills Co-op.'],
         '/mentors'         => ['title' => 'Become a mentor',     'description' => 'Mentoring a learner takes a few hours a month. No teaching experience needed.'],
         '/volunteer/apply' => ['title' => 'Volunteer',           'description' => 'Volunteer roles across mentoring, delivery and outreach.'],

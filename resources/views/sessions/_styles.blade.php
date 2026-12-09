@@ -557,6 +557,9 @@
         box-shadow: 0 0 0 4px rgba(3, 139, 137, 0.1);
     }
     .ss-form-error { color: #b91c1c; font-size: 0.85rem; margin-top: 6px; display: block; }
+    .ss-cohort-hint { margin: 8px 0 0; font-size: 0.85rem; line-height: 1.45; color: var(--ath-muted, #5b6b70); }
+    .ss-cohort-hint a, .ss-cohort-next a { color: var(--ath-teal, #038b89); font-weight: 700; }
+    .ss-cohort-next { margin-top: 14px; padding: 12px 16px; border-radius: 10px; background: rgba(238, 157, 29, 0.12); font-size: 0.95rem; }
     .ss-success {
         background: #fff;
         padding: 50px 40px;

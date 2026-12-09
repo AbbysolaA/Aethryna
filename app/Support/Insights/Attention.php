@@ -77,13 +77,18 @@ class Attention
         // from the summer is history, not a to-do. Older ones stay on the
         // Campaigns board.
         Campaigns::all()
-            ->filter(fn (Campaign $c) => $c->kind() !== 'Speaker invite'
+            ->filter(fn (Campaign $c) => property_exists($c, 'panel')
                 && $c->panel->event_date?->gt(now()->subWeeks(6))
                 && $c->stage() === 'ready')
             ->each(function (Campaign $c) use (&$items) {
                 $n = $c->pendingCount();
                 $items[] = self::item('info', $n.' '.($n === 1 ? 'person has' : 'people have').' not had "'.$c->title().'".', route('admin.campaigns.show', $c->key()), 'Send');
             });
+
+        $learners = (new \App\Support\Campaigns\CohortInviteCampaign())->pendingCount();
+        if ($learners) {
+            $items[] = self::item('info', $learners.' '.($learners === 1 ? 'person' : 'people').' signed up for sessions as a learner but '.($learners === 1 ? 'has' : 'have').' not applied for the cohort.', route('admin.campaigns.show', \App\Mail\CohortInvite::TRACKING), 'Send');
+        }
 
         $offers = (new \App\Support\Campaigns\SpeakerInviteCampaign())->pendingCount();
         if ($offers) {
