@@ -312,6 +312,12 @@ Route::middleware(['auth', 'verified', 'admin'])->prefix('admin')->name('admin.'
     Route::post('/referrals/{referral}/remove-details', [\App\Http\Controllers\Admin\ReferralAdminController::class, 'removeDetails'])
         ->name('referrals.remove-details');
 
+    // Contacts that did not reach EmailOctopus, and a retry.
+    Route::get('/mailing-list-sync', [\App\Http\Controllers\Admin\EmailSyncAdminController::class, 'index'])
+        ->name('sync.index');
+    Route::post('/mailing-list-sync/retry', [\App\Http\Controllers\Admin\EmailSyncAdminController::class, 'retry'])
+        ->middleware('throttle:6,1')->name('sync.retry');
+
     // Speakers are their own table because people return across panels.
     Route::get('/speakers', [\App\Http\Controllers\Admin\PanelAdminController::class, 'speakers'])
         ->name('speakers.index');

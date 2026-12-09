@@ -70,6 +70,7 @@ class AdminMenu
             ],
             'Site' => [
                 $item('admin.posts.index', 'Blog posts', 'admin.posts.*', 'fa-pen-nib'),
+                $item('admin.sync.index', 'Mailing list sync', 'admin.sync.*', 'fa-rotate'),
             ],
             'Governance' => [
                 $item('admin.risks.index', 'Risks', 'admin.risks.*', 'fa-clipboard-check'),
@@ -116,6 +117,7 @@ class AdminMenu
             'admin.job-applications.index'      => JobApplication::where('status', 'new')->count(),
             'admin.briefs.index'                => \App\Models\PartnerBrief::where('status', 'new')->count(),
             'admin.referrals.index'             => \App\Models\Referral::where('status', 'new')->count(),
+            'admin.sync.index'                  => \App\Models\EmailSyncFailure::unresolved()->count(),
         ]);
     }
 }
