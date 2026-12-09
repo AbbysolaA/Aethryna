@@ -48,7 +48,7 @@
                     @forelse ($board[$stage] as $campaign)
                         <a href="{{ route('admin.campaigns.show', $campaign->key()) }}" class="gl-card cp-item">
                             <div class="gl-chips">
-                                <span @class(['gl-chip', 'is-info' => $campaign->kind() === 'Recap', 'is-warn' => $campaign->kind() === 'Prompts', 'is-ok' => $campaign->kind() === 'Speaker invite'])>{{ $campaign->kind() }}</span>
+                                <span @class(['gl-chip', 'is-info' => $campaign->kind() === 'Recap', 'is-warn' => $campaign->kind() === 'Prompts', 'is-ok' => in_array($campaign->kind(), ['Speaker invite', 'Cohort invite'])])>{{ $campaign->kind() }}</span>
                             </div>
                             <h3>{{ $campaign->title() }}</h3>
 

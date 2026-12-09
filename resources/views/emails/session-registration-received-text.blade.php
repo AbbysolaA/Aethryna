@@ -1,7 +1,11 @@
 NEW REGISTRATION
 
-{!! $name !!} ({!! $interestLabel !!}) registered for {!! $panelTagline ?: 'the next panel' !!}@if ($panelDate), {!! $panelDate !!}@endif.
+{!! $name !!} ({!! $interestLabel !!}) registered for {!! $panelTagline ?: 'session updates (no session is scheduled yet)' !!}@if ($panelDate), {!! $panelDate !!}@endif.
 @if ($panelCount)That takes it to {!! $panelCount !!} registration@if ($panelCount !== 1)s@endif.
+@endif
+@if ($cohortNote)
+
+{!! $cohortNote !!}
 @endif
 
 Email: {!! $email !!}

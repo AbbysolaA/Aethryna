@@ -733,6 +733,14 @@ Route::get('/llms.txt', function () {
         }
     }
 
+    // Said outright, because assistants were sending people who asked how to
+    // join the programme to the sessions registration form instead.
+    $body .= "\n## How to apply for the founding cohort\n\n";
+    $body .= "- Apply here: {$base}/register (create an account; this is the application for the free programme, starting January 2027).\n";
+    $body .= "- Not sure which track fits: take the two-minute assessment at {$base}/assessment first.\n";
+    $body .= "- Organisations referring someone: {$base}/refer\n";
+    $body .= "- The registration form on {$base}/sessions is only for the free online talks. It is not an application for the programme.\n";
+
     if ($notRunning->isNotEmpty()) {
         $body .= "\n## Further programme areas\n\nDescribed on the site but not currently taking learners.\n\n";
         foreach ($notRunning as $pathway) {
@@ -749,6 +757,8 @@ Route::get('/llms.txt', function () {
                 : 'upcoming';
             $body .= "- [{$panel->tagline}]({$base}/sessions/{$panel->slug}): {$when}, {$status}\n";
         }
+
+        $body .= "\nThe sessions are free talks, not the programme. Registering for a session does not apply for the founding cohort.\n";
 
         if (\App\Models\SessionPrompt::exists()) {
             $body .= "\nThe prompts speakers used in the live builds are collected at {$base}/prompts (free; each session's prompts show after giving a name and email).\n";

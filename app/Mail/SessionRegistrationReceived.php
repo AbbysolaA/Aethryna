@@ -39,7 +39,7 @@ class SessionRegistrationReceived extends Mailable
         $panel = $r->panelSession;
 
         return [
-            'subject'      => 'New registration: '.$r->name.' for '.($panel?->tagline ?: 'the next panel'),
+            'subject'      => 'New registration: '.$r->name.' for '.($panel?->tagline ?: 'session updates'),
             'preheader'    => $r->interestLabel().($r->wants_to_speak ? ', and they offered to speak' : ''),
             'logoUrl'      => 'https://skillscoop.org/email/skills-coop-mark.png',
             'supportEmail' => 'hello@skillscoop.org',
@@ -60,6 +60,11 @@ class SessionRegistrationReceived extends Mailable
                 ? SessionRegistration::where('panel_session_id', $panel->id)->count()
                 : null,
             'adminUrl'      => route('admin.registrations.index', $panel ? ['panel' => $panel->id] : []),
+            // "Learner or career changer" on the sessions form is usually
+            // someone looking for the programme, not the talks.
+            'cohortNote'    => $r->interest_type === 'learner'
+                ? 'They chose "learner or career changer", so they may be looking for the programme rather than the sessions. The "Looking for the free digital skills programme?" campaign on the Campaigns page sends them the link to apply.'
+                : null,
         ];
     }
 }

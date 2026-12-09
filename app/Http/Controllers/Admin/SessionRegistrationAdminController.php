@@ -19,13 +19,30 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class SessionRegistrationAdminController extends Controller
 {
+    /**
+     * The list's filters, shared by the screen and the CSV: panel, offered
+     * to speak, who they said they are, and where the link came from
+     * (e.g. chatgpt.com, which is how many cohort enquirers arrive).
+     */
+    private static function filtered($query, Request $request)
+    {
+        $panelId = $request->query('panel');
+        $joining = $request->query('joining');
+        $source = $request->query('source');
+
+        return $query
+            ->when($panelId === 'none', fn ($q) => $q->whereNull('panel_session_id'))
+            ->when($panelId && $panelId !== 'none', fn ($q) => $q->where('panel_session_id', $panelId))
+            ->when($request->boolean('speakers'), fn ($q) => $q->wantsToSpeak())
+            ->when(in_array($joining, ['attendee', 'learner', 'mentor', 'partner', 'curious'], true), fn ($q) => $q->where('interest_type', $joining))
+            ->when($source, fn ($q) => $q->where('utm_source', $source));
+    }
+
     public function index(Request $request): View
     {
         $panelId = $request->query('panel');
 
-        $registrations = SessionRegistration::with('panelSession')
-            ->when($panelId, fn ($q) => $q->where('panel_session_id', $panelId))
-            ->when($request->boolean('speakers'), fn ($q) => $q->wantsToSpeak())
+        $registrations = self::filtered(SessionRegistration::with('panelSession'), $request)
             ->latest()
             ->paginate(50)
             ->withQueryString();
@@ -35,6 +52,9 @@ class SessionRegistrationAdminController extends Controller
             'panels'         => PanelSession::orderByDesc('sort_order')->get(),
             'selectedPanel'  => $panelId,
             'speakersOnly'   => $request->boolean('speakers'),
+            'joining'        => $request->query('joining'),
+            'source'         => $request->query('source'),
+            'sources'        => SessionRegistration::whereNotNull('utm_source')->distinct()->orderBy('utm_source')->pluck('utm_source'),
             'totalCount'     => SessionRegistration::count(),
             'speakerCount'   => SessionRegistration::wantsToSpeak()->count(),
 
@@ -133,9 +153,7 @@ class SessionRegistrationAdminController extends Controller
             . ($panel ? \Illuminate\Support\Str::slug($panel->tagline) : 'all')
             . '.csv';
 
-        $query = SessionRegistration::with('panelSession')
-            ->when($panelId, fn ($q) => $q->where('panel_session_id', $panelId))
-            ->when($request->boolean('speakers'), fn ($q) => $q->wantsToSpeak())
+        $query = self::filtered(SessionRegistration::with('panelSession'), $request)
             ->oldest();
 
         return response()->streamDownload(function () use ($query) {

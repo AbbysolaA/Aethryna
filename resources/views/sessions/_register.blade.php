@@ -46,6 +46,9 @@
                         <i class="fas fa-check-circle"></i>
                         <h3>You are registered</h3>
                         <p>{{ session('success') }}</p>
+                        @if (session('cohort_hint'))
+                            <p class="ss-cohort-next">You told us you are a learner or career changer. If you meant to join the free programme, that is a separate application: <a href="{{ route('register') }}">apply for the founding cohort</a>.</p>
+                        @endif
                         @if($session && $session->event_date)
                             <a href="{{ route('sessions.calendar', $session) }}" class="ss-btn ss-btn-primary"><i class="far fa-calendar-plus"></i> Add to calendar</a>
                         @endif
@@ -83,6 +86,11 @@
                                 <option value="curious" {{ old('interest_type') == 'curious' ? 'selected' : '' }}>Just curious</option>
                             </select>
                             @error('interest_type')<span class="ss-form-error">{{ $message }}</span>@enderror
+                            {{-- This form is for the free online sessions. People
+                                 looking for the programme kept using it, many sent
+                                 here by AI assistants, so the way to the actual
+                                 application is said right where they choose. --}}
+                            <p class="ss-form-hint ss-cohort-hint">Want to join the free digital skills programme (founding cohort, January 2027)? That is a separate application: <a href="{{ route('register') }}">apply here</a>. This form is for the free online sessions.</p>
                         </div>
                         <div class="ss-form-group">
                             <label for="referral_source">How did you hear about us? <span class="ss-form-opt">(optional)</span></label>

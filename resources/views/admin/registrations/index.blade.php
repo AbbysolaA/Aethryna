@@ -40,10 +40,29 @@
                     <label for="panel">Panel</label>
                     <select id="panel" name="panel" onchange="this.form.submit()">
                         <option value="">All panels</option>
+                        <option value="none" @selected($selectedPanel === 'none')>No session (updates, waitlist, imports)</option>
                         @foreach ($panels as $panel)
                             <option value="{{ $panel->id }}" @selected((string) $selectedPanel === (string) $panel->id)>
                                 {{ $panel->tagline }}
                             </option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="vl-field">
+                    <label for="joining">Joining as</label>
+                    <select id="joining" name="joining" onchange="this.form.submit()">
+                        <option value="">Anyone</option>
+                        @foreach (['attendee' => 'Attendee', 'learner' => 'Learner or career changer', 'mentor' => 'Mentor', 'partner' => 'Partner or employer', 'curious' => 'Just curious'] as $value => $label)
+                            <option value="{{ $value }}" @selected($joining === $value)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="vl-field">
+                    <label for="source">Came from</label>
+                    <select id="source" name="source" onchange="this.form.submit()">
+                        <option value="">Anywhere</option>
+                        @foreach ($sources as $src)
+                            <option value="{{ $src }}" @selected($source === $src)>{{ \App\Support\TrafficSource::label($src) }}</option>
                         @endforeach
                     </select>
                 </div>

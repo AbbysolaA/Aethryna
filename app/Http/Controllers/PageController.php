@@ -281,7 +281,10 @@ class PageController extends Controller
             : route('sessions');
 
         return redirect()->to($back . '#register-section')
-            ->with('success', "Thank you for registering! We'll send you details about our next panel session to your email address.");
+            ->with('success', $nextSession
+                ? "Thank you for registering! We'll send you details about our next panel session to your email address."
+                : "Thank you! You are on the list, and we will email you when the next session is announced.")
+            ->with('cohort_hint', $validated['interest_type'] === 'learner');
     }
 
     // ── AI Labs ──────────────────────────────────────────────────────────────

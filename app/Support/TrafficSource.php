@@ -11,6 +11,13 @@ class TrafficSource
 {
     /** Tag values and referring hosts, to one platform name each. */
     private const PLATFORMS = [
+        // AI assistants. Listed first so gemini.google.com is Gemini, not
+        // Google search. ChatGPT adds utm_source=chatgpt.com to its links.
+        'ChatGPT'       => ['chatgpt.com', 'chatgpt', 'chat.openai.com', 'openai'],
+        'Perplexity'    => ['perplexity.ai', 'perplexity'],
+        'Copilot'       => ['copilot.microsoft.com', 'copilot'],
+        'Gemini'        => ['gemini.google.com', 'gemini'],
+        'Claude'        => ['claude.ai', 'claude'],
         'LinkedIn'      => ['linkedin', 'lnkd.in'],
         'Instagram'     => ['instagram', 'ig'],
         'Facebook'      => ['facebook', 'fb', 'fb.com', 'fb.me', 'meta'],
