@@ -62,8 +62,8 @@ class SessionRegistrationReceived extends Mailable
             'adminUrl'      => route('admin.registrations.index', $panel ? ['panel' => $panel->id] : []),
             // "Learner or career changer" on the sessions form is usually
             // someone looking for the programme, not the talks.
-            'cohortNote'    => $r->interest_type === 'learner'
-                ? 'They chose "learner or career changer", so they may be looking for the programme rather than the sessions. The "Looking for the free digital skills programme?" campaign on the Campaigns page sends them the link to apply.'
+            'cohortNote'    => in_array($r->interest_type, ['learner', 'curious'], true)
+                ? 'They chose "'.$r->interestLabel().'", so they may be looking for the programme rather than the sessions. The "Looking for the free digital skills programme?" campaign on the Campaigns page sends them the link to apply.'
                 : null,
         ];
     }

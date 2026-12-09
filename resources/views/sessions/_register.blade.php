@@ -47,7 +47,7 @@
                         <h3>You are registered</h3>
                         <p>{{ session('success') }}</p>
                         @if (session('cohort_hint'))
-                            <p class="ss-cohort-next">You told us you are a learner or career changer. If you meant to join the free programme, that is a separate application: <a href="{{ route('register') }}">apply for the founding cohort</a>.</p>
+                            <p class="ss-cohort-next">If you meant to join the free programme, that is a separate application: <a href="{{ route('register') }}">apply for the founding cohort</a>.</p>
                         @endif
                         @if($session && $session->event_date)
                             <a href="{{ route('sessions.calendar', $session) }}" class="ss-btn ss-btn-primary"><i class="far fa-calendar-plus"></i> Add to calendar</a>

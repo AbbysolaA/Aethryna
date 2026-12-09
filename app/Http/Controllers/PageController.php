@@ -284,7 +284,7 @@ class PageController extends Controller
             ->with('success', $nextSession
                 ? "Thank you for registering! We'll send you details about our next panel session to your email address."
                 : "Thank you! You are on the list, and we will email you when the next session is announced.")
-            ->with('cohort_hint', $validated['interest_type'] === 'learner');
+            ->with('cohort_hint', in_array($validated['interest_type'], ['learner', 'curious'], true));
     }
 
     // ── AI Labs ──────────────────────────────────────────────────────────────

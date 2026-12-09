@@ -24,7 +24,7 @@
     <tr>
         <td class="sc-pad" style="padding:24px 32px 0 32px; font-family:'Karla',Arial,Helvetica,sans-serif; font-size:16px; line-height:26px; color:#2b333a;">
             <p style="margin:0 0 16px 0;">Hi {{ $firstName }},</p>
-            <p style="margin:0 0 16px 0;">You signed up on our website as a learner or career changer. That form was for The Skills Co-op Sessions, our free online talks, so you are on the list for those.</p>
+            <p style="margin:0 0 16px 0;">You signed up on our website for The Skills Co-op Sessions, our free online talks, so you are on the list for those.</p>
             <p style="margin:0 0 16px 0;">If you were hoping to join the free digital skills programme itself, that is a separate application. The founding cohort starts in {{ $cohortStart }}, across five tracks: {{ $tracks }}.</p>
         </td>
     </tr>
