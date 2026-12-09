@@ -33,7 +33,7 @@ class CohortInviteCampaign extends Campaign
 
     public function description(): string
     {
-        return 'To people who registered for the sessions as a learner or career changer, or just curious, and have not applied: the cohort is a separate application, with the link to apply.';
+        return 'To people who registered for the sessions as a learner or career changer or just curious, and everyone on the footer waitlist, who have not applied: how to apply for the founding cohort.';
     }
 
     public function blocker(): ?string
@@ -69,7 +69,17 @@ class CohortInviteCampaign extends Campaign
                         ->where('notes', 'not like', 'Imported%')
                         ->where('notes', 'not like', 'Joined the waitlist%')
                         ->where('notes', 'not like', 'Asked for the prompts%')))
-                    ->where(fn ($r) => $r->whereNull('referral_source')->orWhere('referral_source', '!=', 'Discovery Session page'))));
+                    ->where(fn ($r) => $r->whereNull('referral_source')->orWhere('referral_source', '!=', 'Discovery Session page')))
+                // And everyone on the footer waitlist: "join our waitlist" is
+                // as close to asking for the programme as the site had.
+                ->orWhere('notes', 'like', 'Joined the waitlist%')
+                ->orWhereIn(\Illuminate\Support\Facades\DB::raw('lower(email)'), self::waitlistEmails()));
+    }
+
+    /** Everyone on the footer waitlist, lowercased. */
+    public static function waitlistEmails(): array
+    {
+        return \App\Models\WaitlistEntry::pluck('email')->map(fn ($e) => strtolower(trim($e)))->unique()->values()->all();
     }
 
     public function sentEmails(): Collection
@@ -90,7 +100,11 @@ class CohortInviteCampaign extends Campaign
 
     public function mailFor(SessionRegistration $recipient): Mailable
     {
-        return new CohortInvite($recipient->name ?? '');
+        // Waitlist sign-ups never registered for a session, so their email
+        // must not say they did.
+        $fromWaitlist = str_starts_with((string) $recipient->notes, 'Joined the waitlist');
+
+        return new CohortInvite($recipient->name ?? '', $fromWaitlist ? 'waitlist' : 'sessions');
     }
 
     public function editUrl(): ?string

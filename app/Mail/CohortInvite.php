@@ -18,7 +18,8 @@ class CohortInvite extends Mailable
 
     public const TRACKING = 'cohort-invite';
 
-    public function __construct(protected string $name)
+    /** @param  string  $variant  "sessions" (signed up for the talks) or "waitlist" (footer waitlist) */
+    public function __construct(protected string $name, protected string $variant = 'sessions')
     {
     }
 
@@ -28,13 +29,18 @@ class CohortInvite extends Mailable
         $tracks = \App\Models\PartnerBrief::tracks();
 
         $data = [
-            'subject'       => 'Looking for the free digital skills programme?',
+            'subject'       => $this->variant === 'waitlist'
+                ? 'You joined our waitlist: applications are open'
+                : 'Looking for the free digital skills programme?',
             'preheader'     => 'The founding cohort is a separate application. Here is how to apply.',
             'logoUrl'       => 'https://skillscoop.org/email/skills-coop-mark.png',
             'supportEmail'  => 'hello@skillscoop.org',
-            'footerNote'    => 'You are receiving this because you registered for The Skills Co-op Sessions on our website.',
+            'footerNote'    => $this->variant === 'waitlist'
+                ? 'You are receiving this because you joined the Skills Co-op waitlist on our website.'
+                : 'You are receiving this because you registered for The Skills Co-op Sessions on our website.',
             'year'          => date('Y'),
             'firstName'     => trim(explode(' ', trim($this->name))[0]) ?: 'there',
+            'fromWaitlist'  => $this->variant === 'waitlist',
             'cohortStart'   => 'January 2027',
             'tracks'        => implode(', ', array_slice($tracks, 0, -1)).' and '.end($tracks),
             // Pinned to the public domain, as every link in an email is.
