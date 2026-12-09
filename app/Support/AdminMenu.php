@@ -49,6 +49,7 @@ class AdminMenu
             ],
             'Partners' => [
                 $item('admin.briefs.index', 'Briefs', 'admin.briefs.*', 'fa-handshake'),
+                $item('admin.referrals.index', 'Referrals', 'admin.referrals.*', 'fa-people-arrows'),
             ],
             'Insights' => [
                 $item('admin.insights.audience', 'Audience retention', 'admin.insights.audience', 'fa-table-cells'),
@@ -114,6 +115,7 @@ class AdminMenu
             'admin.speaker-applications.index'  => SpeakerApplication::where('status', 'new')->count(),
             'admin.job-applications.index'      => JobApplication::where('status', 'new')->count(),
             'admin.briefs.index'                => \App\Models\PartnerBrief::where('status', 'new')->count(),
+            'admin.referrals.index'             => \App\Models\Referral::where('status', 'new')->count(),
         ]);
     }
 }

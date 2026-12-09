@@ -27,7 +27,11 @@ Route::get('/stories', [PageController::class, 'stories'])->name('stories');
 
 // Sessions & Events
 Route::get('/sessions', [PageController::class, 'sessions'])->name('sessions');
-Route::post('/sessions/register', [PageController::class, 'registerSession'])->name('sessions.register');
+// Rate-limited: each registration sends a confirmation email, so an
+// unlimited form is a way to make the site email strangers.
+Route::post('/sessions/register', [PageController::class, 'registerSession'])
+    ->middleware('throttle:session-register')
+    ->name('sessions.register');
 Route::get('/sessions/{panelSession}/calendar', [PageController::class, 'sessionCalendar'])->name('sessions.calendar');
 Route::post('/sessions/{panelSession}/prompts', [\App\Http\Controllers\SessionPromptController::class, 'unlock'])
     ->middleware('throttle:10,60')
@@ -92,7 +96,9 @@ Route::post('/apply-to-speak', [SpeakerApplicationController::class, 'store'])
 Route::get('/apply-to-speak/thanks', [SpeakerApplicationController::class, 'thanks'])->name('speakers.apply.thanks');
 
 // Waitlist
-Route::post('/waitlist', [WaitlistController::class, 'store'])->name('waitlist.store');
+Route::post('/waitlist', [WaitlistController::class, 'store'])
+    ->middleware('throttle:6,10')
+    ->name('waitlist.store');
 
 Route::get('/dashboard', function () {
     return view('dashboard');
@@ -291,6 +297,20 @@ Route::middleware(['auth', 'verified', 'admin'])->prefix('admin')->name('admin.'
         ->name('briefs.note');
     Route::post('/briefs/{brief}/message', [\App\Http\Controllers\Admin\PartnerBriefAdminController::class, 'message'])
         ->middleware('throttle:20,1')->name('briefs.message');
+
+    // Referrals from /refer: assigned, followed up, closed with a reason.
+    Route::get('/referrals', [\App\Http\Controllers\Admin\ReferralAdminController::class, 'index'])
+        ->name('referrals.index');
+    Route::get('/referrals/{referral}', [\App\Http\Controllers\Admin\ReferralAdminController::class, 'show'])
+        ->name('referrals.show');
+    Route::patch('/referrals/{referral}', [\App\Http\Controllers\Admin\ReferralAdminController::class, 'update'])
+        ->name('referrals.update');
+    Route::post('/referrals/{referral}/notes', [\App\Http\Controllers\Admin\ReferralAdminController::class, 'note'])
+        ->name('referrals.note');
+    Route::post('/referrals/{referral}/message', [\App\Http\Controllers\Admin\ReferralAdminController::class, 'message'])
+        ->middleware('throttle:20,1')->name('referrals.message');
+    Route::post('/referrals/{referral}/remove-details', [\App\Http\Controllers\Admin\ReferralAdminController::class, 'removeDetails'])
+        ->name('referrals.remove-details');
 
     // Speakers are their own table because people return across panels.
     Route::get('/speakers', [\App\Http\Controllers\Admin\PanelAdminController::class, 'speakers'])

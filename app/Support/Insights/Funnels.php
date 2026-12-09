@@ -101,6 +101,10 @@ class Funnels
             return 'EmailOctopus import';
         }
 
+        if (str_starts_with((string) $r->notes, 'Joined the waitlist')) {
+            return 'Website waitlist';
+        }
+
         return match ($r->referral_source) {
             'social_media'  => 'Social media (they said)',
             'word_of_mouth' => 'Word of mouth (they said)',
@@ -116,7 +120,7 @@ class Funnels
         $registered = $cohort->reject(fn ($p) => $p['imported']);
 
         return [
-            self::step('In the bank', $cohort->count(), 'Registered for a session or imported.'),
+            self::step('In the bank', $cohort->count(), 'Registered, imported, joined the waitlist or asked for prompts.'),
             self::step('Registered for a session', $registered->where('sessions', '>', 0)->count(), 'Signed up on the site for at least one session.', true),
             self::step('Came back for another', $cohort->where('sessions', '>', 1)->count(), 'Registered for two or more sessions.', true),
             self::step('Unlocked prompts', self::countIn(PromptUnlock::pluck('email'), $set), 'Gave their details for a session\'s prompts.'),

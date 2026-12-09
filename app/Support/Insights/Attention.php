@@ -80,6 +80,21 @@ class Attention
             $items[] = self::item('info', $offers.' '.($offers === 1 ? 'person' : 'people').' offered to speak and have not had the pitch link.', route('admin.campaigns.show', 'speaker-invite'), 'Send');
         }
 
+        // Referrals: real people waiting on us, so each overdue one by name,
+        // ahead of everything but safeguarding and join links.
+        foreach (\App\Models\Referral::open()->orderBy('created_at')->get()->filter->isOverdue() as $referral) {
+            $items[] = self::item('bad', $referral->follow_up_on
+                ? 'Follow-up with '.$referral->referred_first_name.' (referral) was due '.$referral->follow_up_on->format('j M').'.'
+                : $referral->referred_first_name.'\'s referral has been '.strtolower($referral->statusLabel()).' for '
+                    .$referral->inStageSince()->diffForHumans(['parts' => 1, 'syntax' => \Carbon\CarbonInterface::DIFF_ABSOLUTE]).'.',
+                route('admin.referrals.show', $referral), 'Open');
+        }
+
+        $unassigned = \App\Models\Referral::open()->whereNull('assigned_to')->get()->reject->isOverdue()->count();
+        if ($unassigned) {
+            $items[] = self::item('warn', $unassigned.' '.($unassigned === 1 ? 'referral has' : 'referrals have').' nobody following up.', route('admin.referrals.index'), 'Assign');
+        }
+
         // Partner briefs that have sat in a stage too long, each by name.
         foreach (\App\Models\PartnerBrief::open()->orderBy('status_changed_at')->get()->filter->isStale() as $brief) {
             $wait = $brief->inStageSince()->diffForHumans(['parts' => 1, 'syntax' => \Carbon\CarbonInterface::DIFF_ABSOLUTE]);

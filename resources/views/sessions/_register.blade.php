@@ -57,6 +57,8 @@
                 @else
                     <form action="{{ route('sessions.register') }}" method="POST" class="ss-form">
                         @csrf
+                        {{-- Honeypot: hidden from people, filled in by bots. --}}
+                        <div style="position:absolute; left:-9999px;" aria-hidden="true"><label for="sr_reference">Reference</label><input id="sr_reference" name="sr_reference" type="text" tabindex="-1" autocomplete="off"></div>
                         @if($session)
                             <input type="hidden" name="panel_session_id" value="{{ $session->id }}">
                         @endif

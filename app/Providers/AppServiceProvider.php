@@ -77,6 +77,14 @@ class AppServiceProvider extends ServiceProvider
             Limit::perHour(20)->by($request->ip()),
         ]);
 
+        // Generous enough for a room of people on one venue's wifi, tight
+        // enough that the form cannot be used to send confirmation emails
+        // to a list of strangers.
+        RateLimiter::for('session-register', fn (Request $request) => [
+            Limit::perMinute(10)->by($request->ip()),
+            Limit::perHour(60)->by($request->ip()),
+        ]);
+
         RateLimiter::for('discovery-register', fn (Request $request) => [
             Limit::perMinute(6)->by($request->ip()),
             Limit::perHour(30)->by($request->ip()),
