@@ -8,7 +8,7 @@ use Illuminate\Queue\SerializesModels;
 
 /**
  * To people who registered for the free sessions as "a learner or career
- * changer": the cohort is a separate application, and many of them were
+ * changer" or "just curious": the cohort is a separate application, and many of them were
  * looking for it (a lot arrive from AI assistants that pointed them at the
  * sessions form). Sent from the Campaigns page.
  */
@@ -32,7 +32,7 @@ class CohortInvite extends Mailable
             'preheader'     => 'The founding cohort is a separate application. Here is how to apply.',
             'logoUrl'       => 'https://skillscoop.org/email/skills-coop-mark.png',
             'supportEmail'  => 'hello@skillscoop.org',
-            'footerNote'    => 'You are receiving this because you registered on the Skills Co-op website as a learner or career changer.',
+            'footerNote'    => 'You are receiving this because you registered for The Skills Co-op Sessions on our website.',
             'year'          => date('Y'),
             'firstName'     => trim(explode(' ', trim($this->name))[0]) ?: 'there',
             'cohortStart'   => 'January 2027',

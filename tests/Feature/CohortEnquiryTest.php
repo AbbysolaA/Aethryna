@@ -35,6 +35,16 @@ class CohortEnquiryTest extends TestCase
             ->assertSee(route('register'), false);
     }
 
+    public function test_someone_just_curious_is_also_shown_the_way_to_apply(): void
+    {
+        $this->from('/sessions')->post('/sessions/register', [
+            'name' => 'Cass C', 'email' => 'cass@example.org', 'interest_type' => 'curious',
+        ])->assertSessionHas('cohort_hint', true);
+
+        $r = SessionRegistration::sole();
+        $this->assertStringContainsString('They chose &quot;Just curious&quot;', (new \App\Mail\SessionRegistrationReceived($r))->render());
+    }
+
     public function test_a_learner_registering_for_sessions_is_shown_the_way_to_apply(): void
     {
         $this->from('/sessions')->post('/sessions/register', [
@@ -71,15 +81,23 @@ class CohortEnquiryTest extends TestCase
         SessionRegistration::create(['name' => 'Applied Already', 'email' => 'applied@example.org', 'interest_type' => 'learner']);
         User::factory()->create(['email' => 'applied@example.org', 'role' => 'user']);
         SessionRegistration::create(['name' => 'Just Here', 'email' => 'attendee@example.org', 'interest_type' => 'attendee']);
+        // Chose "Just curious" on the form: included.
+        SessionRegistration::create(['name' => 'Cass Curious', 'email' => 'cass@example.org', 'interest_type' => 'curious', 'referral_source' => 'search_engine']);
+        // Filed as curious by the site, never chose it: left out.
+        SessionRegistration::create(['name' => 'Imp', 'email' => 'imp@example.org', 'interest_type' => 'curious', 'notes' => 'Imported from EmailOctopus']);
+        SessionRegistration::create(['name' => '', 'email' => 'wait@example.org', 'interest_type' => 'curious', 'notes' => 'Joined the waitlist (website footer)']);
+        SessionRegistration::create(['name' => 'Pro', 'email' => 'pro@example.org', 'interest_type' => 'curious', 'notes' => 'Asked for the prompts: Live Builds']);
+        SessionRegistration::create(['name' => 'Disc', 'email' => 'disc@example.org', 'interest_type' => 'curious', 'referral_source' => 'Discovery Session page']);
 
-        $this->actingAs($admin)->get('/admin/campaigns/cohort-invite')->assertOk()->assertSee('1 person to email');
-        $this->get('/admin/dashboard')->assertSee('1 person signed up for sessions as a learner but has not applied for the cohort.');
+        $this->actingAs($admin)->get('/admin/campaigns/cohort-invite')->assertOk()->assertSee('2 people to email');
+        $this->get('/admin/dashboard')->assertSee('2 people signed up for sessions as a learner or just curious but have not applied for the cohort.');
 
-        $this->post('/admin/campaigns/cohort-invite/send', ['confirm_count' => 1]);
+        $this->post('/admin/campaigns/cohort-invite/send', ['confirm_count' => 2]);
         $this->artisan('campaigns:send');
 
         Mail::assertSent(CohortInvite::class, fn ($m) => $m->hasTo('daria@example.org'));
-        Mail::assertSent(CohortInvite::class, 1);
+        Mail::assertSent(CohortInvite::class, fn ($m) => $m->hasTo('cass@example.org'));
+        Mail::assertSent(CohortInvite::class, 2);
         $this->assertStringContainsString('https://skillscoop.org/register?utm_source=email', (new CohortInvite('Daria'))->render());
     }
 

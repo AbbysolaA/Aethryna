@@ -2,7 +2,7 @@ LOOKING FOR THE PROGRAMME?
 
 Hi {!! $firstName !!},
 
-You signed up on our website as a learner or career changer. That form was for The Skills Co-op Sessions, our free online talks, so you are on the list for those.
+You signed up on our website for The Skills Co-op Sessions, our free online talks, so you are on the list for those.
 
 If you were hoping to join the free digital skills programme itself, that is a separate application. The founding cohort starts in {!! $cohortStart !!}, across five tracks: {!! $tracks !!}.
 
