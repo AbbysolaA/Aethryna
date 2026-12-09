@@ -85,20 +85,32 @@ class CohortEnquiryTest extends TestCase
         SessionRegistration::create(['name' => 'Cass Curious', 'email' => 'cass@example.org', 'interest_type' => 'curious', 'referral_source' => 'search_engine']);
         // Filed as curious by the site, never chose it: left out.
         SessionRegistration::create(['name' => 'Imp', 'email' => 'imp@example.org', 'interest_type' => 'curious', 'notes' => 'Imported from EmailOctopus']);
+        // On the footer waitlist: included, with their own wording.
         SessionRegistration::create(['name' => '', 'email' => 'wait@example.org', 'interest_type' => 'curious', 'notes' => 'Joined the waitlist (website footer)']);
         SessionRegistration::create(['name' => 'Pro', 'email' => 'pro@example.org', 'interest_type' => 'curious', 'notes' => 'Asked for the prompts: Live Builds']);
         SessionRegistration::create(['name' => 'Disc', 'email' => 'disc@example.org', 'interest_type' => 'curious', 'referral_source' => 'Discovery Session page']);
 
-        $this->actingAs($admin)->get('/admin/campaigns/cohort-invite')->assertOk()->assertSee('2 people to email');
-        $this->get('/admin/dashboard')->assertSee('2 people signed up for sessions as a learner or just curious but have not applied for the cohort.');
+        $this->actingAs($admin)->get('/admin/campaigns/cohort-invite')->assertOk()->assertSee('3 people to email');
+        $this->get('/admin/dashboard')->assertSee('3 people showed interest in the programme (waitlist, or a learner or just curious on a sessions form) but have not applied.');
 
-        $this->post('/admin/campaigns/cohort-invite/send', ['confirm_count' => 2]);
+        $this->post('/admin/campaigns/cohort-invite/send', ['confirm_count' => 3]);
         $this->artisan('campaigns:send');
 
         Mail::assertSent(CohortInvite::class, fn ($m) => $m->hasTo('daria@example.org'));
         Mail::assertSent(CohortInvite::class, fn ($m) => $m->hasTo('cass@example.org'));
-        Mail::assertSent(CohortInvite::class, 2);
+        Mail::assertSent(CohortInvite::class, fn ($m) => $m->hasTo('wait@example.org')
+            && str_contains($m->render(), 'You joined the Skills Co-op waitlist')
+            && ! str_contains($m->render(), 'You signed up on our website for The Skills Co-op Sessions'));
+        Mail::assertSent(CohortInvite::class, 3);
         $this->assertStringContainsString('https://skillscoop.org/register?utm_source=email', (new CohortInvite('Daria'))->render());
+    }
+
+    public function test_someone_on_the_waitlist_table_but_filed_otherwise_is_still_reached(): void
+    {
+        \App\Models\WaitlistEntry::create(['email' => 'Both@Example.org', 'source' => 'footer']);
+        SessionRegistration::create(['name' => 'Both Ways', 'email' => 'both@example.org', 'interest_type' => 'attendee']);
+
+        $this->assertSame(['both@example.org'], (new \App\Support\Campaigns\CohortInviteCampaign())->pending()->pluck('email')->all());
     }
 
     public function test_registrations_can_be_filtered_by_who_they_are_and_where_they_came_from(): void

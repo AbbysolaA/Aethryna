@@ -87,7 +87,7 @@ class Attention
 
         $learners = (new \App\Support\Campaigns\CohortInviteCampaign())->pendingCount();
         if ($learners) {
-            $items[] = self::item('info', $learners.' '.($learners === 1 ? 'person' : 'people').' signed up for sessions as a learner or just curious but '.($learners === 1 ? 'has' : 'have').' not applied for the cohort.', route('admin.campaigns.show', \App\Mail\CohortInvite::TRACKING), 'Send');
+            $items[] = self::item('info', $learners.' '.($learners === 1 ? 'person' : 'people').' showed interest in the programme (waitlist, or a learner or just curious on a sessions form) but '.($learners === 1 ? 'has' : 'have').' not applied.', route('admin.campaigns.show', \App\Mail\CohortInvite::TRACKING), 'Send');
         }
 
         $offers = (new \App\Support\Campaigns\SpeakerInviteCampaign())->pendingCount();
